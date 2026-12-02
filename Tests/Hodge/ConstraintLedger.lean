@@ -175,4 +175,29 @@ theorem hodge_filtration_eq_bot_of_le {X : SmoothProjectiveVariety ℂ} (d : Hod
     d.hodge_filtration n p' = ⊥ :=
   le_bot_iff.mp (hbot ▸ hodge_filtration_antitone d n hpp)
 
+/-! ### Result 6: the zero-cycle map forces triviality
+
+If the cycle-class map is identically zero, the algebraic cohomology subspace collapses to `⊥`, so
+the Clay condition can only hold if the Hodge class space is also `⊥`.  This is the formal core of
+`Tests.Hodge.CycleClassUnconstrained` and needs no extra hypotheses. -/
+
+/-- **Result 6.**  A zero cycle-class map makes the algebraic cohomology subspace trivial. -/
+theorem algebraic_cohomology_eq_bot_of_cycle_class_eq_zero
+    {X : SmoothProjectiveVariety ℂ} (d : HodgeData.{u1, u2, u3} X) (p : ℕ)
+    (hzero : ∀ Z : d.algebraic_cycle p, d.cycle_class p Z = 0) :
+    d.algebraic_cohomology p = ⊥ := by
+  dsimp [HodgeData.algebraic_cohomology]
+  rw [Submodule.span_eq_bot]
+  rintro _ ⟨Z, rfl⟩
+  exact hzero Z
+
+/-- Consequently, at a zero cycle-class map the Clay condition forces every Hodge class to vanish. -/
+theorem clay_condition_forces_zero_hodge_class_of_zero_cycles
+    {X : SmoothProjectiveVariety ℂ} (d : HodgeData.{u1, u2, u3} X) (p : ℕ)
+    (hzero : ∀ Z : d.algebraic_cycle p, d.cycle_class p Z = 0)
+    (hspan : d.hodge_class p ≤ d.algebraic_cohomology p) : d.hodge_class p = ⊥ := by
+  have hbot : d.algebraic_cohomology p = ⊥ := algebraic_cohomology_eq_bot_of_cycle_class_eq_zero d p hzero
+  rw [hbot] at hspan
+  exact le_bot_iff.mp hspan
+
 end Tests.Hodge.ConstraintLedger
