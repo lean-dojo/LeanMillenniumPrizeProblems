@@ -72,7 +72,11 @@ theorem scaled_cycle_class_is_canonical (R : HodgeTheoryRealization.{u1, u2, u3}
     exact smul_ne_zero_of_ne_zero c hc hZ
   hodge_summands_disjoint := hR.hodge_summands_disjoint
 
-/-- Scaling a set of vectors by a nonzero rational does not change its span. -/
+/-- Scaling a set of vectors by a nonzero rational does not change its span.
+
+Mathlib states the same fact as `Submodule.span_smul_eq_of_isUnit` for the pointwise form
+`span R (r • s)`, but this Mathlib revision (4.31.0) has no `SMul ℚ (Set M)` instance, so `c • S`
+does not elaborate and the image form is proved directly instead. -/
 theorem span_smul_image {M : Type*} [AddCommGroup M] [Module ℚ M] (c : ℚ) (hc : c ≠ 0)
     (S : Set M) :
     Submodule.span ℚ ((fun x => c • x) '' S) = Submodule.span ℚ S := by

@@ -82,9 +82,15 @@ properties.
   would make it vacuously true again. `Tests/Hodge/VacuityAudit.lean` proves the conditional
   (`clay_hodge_vacuous_of_no_canonical`) and `Tests/Hodge/VacuityObstruction.lean` proves a canonical
   realization must have a nontrivial Betti cohomology group (`canonical_needs_nontrivial_betti`).
-  Neither file exhibits one: a nontrivial Betti group needs singular *cohomology* of `X(ℂ)`, and this
-  library has singular homology only. The statement is therefore no longer point-free and no longer
-  satisfiable by arbitrary data substitution, but its inhabitance is **not** established.
+
+  The Betti *object* is not the obstacle: this library defines `bettiCohomology` as the linear dual of
+  Mathlib's singular homology, and the module structures a `HodgeData` needs on it all exist
+  (`Tests/Hodge/InhabitanceLedger.lean`).  What blocks inhabitance is that the anchors are *uniform* --
+  one realization must satisfy them for every variety and every degree at once -- and that a Hodge
+  decomposition of `bettiCohomology`, a geometric cycle-class map, and a codimension for
+  `IdealSheafData` are all still missing for every `X`.  The statement is therefore no longer
+  point-free and no longer satisfiable by arbitrary data substitution, but its inhabitance is **not**
+  established.
 - **Yang–Mills.** The quantum-field-theory data are not tied to Yang–Mills theory or to
   relativity: the gauge field stores connection and curvature independently, the Lie algebra has
   no bracket, the Poincaré group is an arbitrary group unrelated to the Hamiltonian, and the
