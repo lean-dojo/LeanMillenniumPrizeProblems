@@ -100,7 +100,13 @@ properties.
   containment there demands full span.  A faithful Hodge theory has transcendental classes, so that
   demand is false; accordingly the missing numerical anchor (`dim H^{p,p} = h^{p,p}`) is *necessary*.
   `SummandSizeGap.lean` isolates the same obstruction locally, and `Probes/Hodge/SingleSummandInflation.lean`
-  exhibits a coherent, disjoint, spanning model with a full `H^{p,p}`.
+  exhibits a coherent, disjoint, spanning model with a full `H^{p,p}`.  The consequence is stronger
+  than "too strong": `clayHodge_forbids_transcendental` shows `ClayHodge` **denies the existence of
+  any rational class outside the cycle span**, i.e. denies transcendental classes in every canonical
+  realization.  Real Hodge theory has them (a K3 surface has `b₂ = 22` and Picard rank 20), so the
+  anchored statement contradicts geometry rather than merely overstating the conjecture.  Such a class
+  can only live in degree `≥ 1` (`transcendental_degree_pos`), matching the reduction to positive
+  degrees.
   **Open gap (inhabitance).** `ClayHodge` quantifies over `IsCanonical` realizations; an empty class
   would make it vacuously true again. `Tests/Hodge/VacuityAudit.lean` proves the conditional
   (`clay_hodge_vacuous_of_no_canonical`) and `Tests/Hodge/VacuityObstruction.lean` proves a canonical
