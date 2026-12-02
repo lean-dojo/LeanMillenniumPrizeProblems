@@ -91,6 +91,16 @@ properties.
   `degree_zero_anchors_force_nontrivial` proves the pair forces `H^0` to be nontrivial, while
   `zero_model_span_shape` shows the span anchor alone is vacuous on a trivial group.
 
+  **Open gap (over-strength).**  `ClayHodge` is not merely the Hodge conjecture on this interface:
+  `Tests/Hodge/ClayOverstrength.lean` proves `clayHodge_iff_full_span_all`, i.e. `ClayHodge` holds
+  exactly when **every** canonical realization has its cycle classes spanning the **whole** rational
+  cohomology group in every even degree.  The proof replaces each realization's Hodge decomposition by
+  a one-summand-per-degree family (`inflateRealization`), which is still canonical -- every anchor reads
+  fields that inflation does not touch -- but whose Hodge class spaces are all of `H^2p`, so the Clay
+  containment there demands full span.  A faithful Hodge theory has transcendental classes, so that
+  demand is false; accordingly the missing numerical anchor (`dim H^{p,p} = h^{p,p}`) is *necessary*.
+  `SummandSizeGap.lean` isolates the same obstruction locally, and `Probes/Hodge/SingleSummandInflation.lean`
+  exhibits a coherent, disjoint, spanning model with a full `H^{p,p}`.
   **Open gap (inhabitance).** `ClayHodge` quantifies over `IsCanonical` realizations; an empty class
   would make it vacuously true again. `Tests/Hodge/VacuityAudit.lean` proves the conditional
   (`clay_hodge_vacuous_of_no_canonical`) and `Tests/Hodge/VacuityObstruction.lean` proves a canonical
