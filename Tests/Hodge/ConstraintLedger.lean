@@ -71,6 +71,12 @@ theorem scaled_cycle_class_is_canonical (R : HodgeTheoryRealization.{u1, u2, u3}
     show (c • (R.assignment.data X).cycle_class p Z) ≠ 0
     exact smul_ne_zero_of_ne_zero c hc hZ
   hodge_summands_disjoint := hR.hodge_summands_disjoint
+  fundamental_class_nontrivial := by
+    intro X hX
+    obtain ⟨Z, hZ⟩ := hR.fundamental_class_nontrivial X hX
+    refine ⟨Z, ?_⟩
+    show (c • (R.assignment.data X).cycle_class 0 Z) ≠ 0
+    exact smul_ne_zero_of_ne_zero c hc hZ
 
 /-- Scaling a set of vectors by a nonzero rational does not change its span.
 

@@ -357,6 +357,19 @@ structure HodgeTheoryRealization.IsCanonical
     ∃ (X : SmoothProjectiveVariety ℂ) (p : ℕ) (Z : (realization.assignment.data X).algebraic_cycle p),
       (realization.assignment.data X).cycle_class p Z ≠ 0
   /--
+  A variety with a complex point has a nonzero degree-`0` cycle class: the fundamental class.
+
+  This sharpens `cycle_class_nontrivial`, which only asks for one nonzero value somewhere without
+  saying where.  Geometrically the fundamental class of a nonempty compact complex manifold is a
+  nonzero class in `H^0`, and this is the weakest degree-specific consequence of that fact.  The
+  hypothesis `Nonempty X.realization.points` cannot be dropped: a point-free variety has no
+  fundamental class to speak of.
+  -/
+  fundamental_class_nontrivial :
+    ∀ (X : SmoothProjectiveVariety ℂ), Nonempty X.realization.points →
+      ∃ Z : (realization.assignment.data X).algebraic_cycle 0,
+        (realization.assignment.data X).cycle_class 0 Z ≠ 0
+  /--
   The Hodge summands of one degree are pairwise disjoint: they form a *direct* sum decomposition.
 
   A Hodge decomposition is a direct sum, so distinct summands of `H^n` meet only in `0`.  Without
