@@ -58,26 +58,6 @@ noncomputable def scaleRealization (R : HodgeTheoryRealization.{u1, u2, u3}) (c 
   extension_injective := fun X n => R.extension_injective X n
   hodge_decomposition_spans := fun X n => R.hodge_decomposition_spans X n
 
-/-- **Result 1.**  A nonzero rescaling of the cycle classes keeps the realization canonical. -/
-theorem scaled_cycle_class_is_canonical (R : HodgeTheoryRealization.{u1, u2, u3})
-    (hR : R.IsCanonical) (c : ℚ) (hc : c ≠ 0) :
-    (scaleRealization R c hc).IsCanonical where
-  rational_cohomology_is_betti := hR.rational_cohomology_is_betti
-  complex_cohomology_is_betti := hR.complex_cohomology_is_betti
-  algebraic_cycles_are_geometric := hR.algebraic_cycles_are_geometric
-  cycle_class_nontrivial := by
-    obtain ⟨X, p, Z, hZ⟩ := hR.cycle_class_nontrivial
-    refine ⟨X, p, Z, ?_⟩
-    show (c • (R.assignment.data X).cycle_class p Z) ≠ 0
-    exact smul_ne_zero_of_ne_zero c hc hZ
-  hodge_summands_disjoint := hR.hodge_summands_disjoint
-  fundamental_class_nontrivial := by
-    intro X hX
-    obtain ⟨Z, hZ⟩ := hR.fundamental_class_nontrivial X hX
-    refine ⟨Z, ?_⟩
-    show (c • (R.assignment.data X).cycle_class 0 Z) ≠ 0
-    exact smul_ne_zero_of_ne_zero c hc hZ
-
 /-- Scaling a set of vectors by a nonzero rational does not change its span.
 
 Mathlib states the same fact as `Submodule.span_smul_eq_of_isUnit` for the pointwise form
@@ -115,6 +95,30 @@ theorem scaled_cycle_class_span_eq {X : SmoothProjectiveVariety ℂ} (c : ℚ) (
       exact ⟨Z, rfl⟩
   rw [this]
   exact span_smul_image c hc _
+
+/-- **Result 1.**  A nonzero rescaling of the cycle classes keeps the realization canonical. -/
+theorem scaled_cycle_class_is_canonical (R : HodgeTheoryRealization.{u1, u2, u3})
+    (hR : R.IsCanonical) (c : ℚ) (hc : c ≠ 0) :
+    (scaleRealization R c hc).IsCanonical where
+  rational_cohomology_is_betti := hR.rational_cohomology_is_betti
+  complex_cohomology_is_betti := hR.complex_cohomology_is_betti
+  algebraic_cycles_are_geometric := hR.algebraic_cycles_are_geometric
+  cycle_class_nontrivial := by
+    obtain ⟨X, p, Z, hZ⟩ := hR.cycle_class_nontrivial
+    refine ⟨X, p, Z, ?_⟩
+    show (c • (R.assignment.data X).cycle_class p Z) ≠ 0
+    exact smul_ne_zero_of_ne_zero c hc hZ
+  hodge_summands_disjoint := hR.hodge_summands_disjoint
+  fundamental_class_nontrivial := by
+    intro X hX
+    obtain ⟨Z, hZ⟩ := hR.fundamental_class_nontrivial X hX
+    refine ⟨Z, ?_⟩
+    show (c • (R.assignment.data X).cycle_class 0 Z) ≠ 0
+    exact smul_ne_zero_of_ne_zero c hc hZ
+  degree_zero_cycles_span := by
+    intro X
+    exact scaled_cycle_class_span_eq c hc (R.assignment.data X) 0 |>.trans
+      (hR.degree_zero_cycles_span X)
 
 /-- A non-unit rational rescaling really changes the cycle-class map: at a nonzero class the two
 functions disagree.  This strengthens Result 1 from "another canonical realization exists" to
