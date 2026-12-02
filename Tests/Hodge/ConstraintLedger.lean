@@ -272,4 +272,25 @@ theorem scaleRealization_hodgeConjecture_iff (R : HodgeTheoryRealization.{u1, u2
     scaleRealization_hodge_class_eq R c hc X p]
   exact Iff.rfl
 
+/-! ### Result 9: the two Clay wordings are literally the same statement
+
+`ClayStatement` is phrased through `CycleSpan`, which quantifies over every class and asks for a
+finite rational combination.  That is the same as the submodule containment
+`hodge_class p ≤ algebraic_cohomology p`, which is the statement used everywhere else in this
+repository.  Recording the equivalence here means a result proved in one wording is immediately
+available in the other, so no degree needs to be re-proved in the second form. -/
+
+/-- **Result 9.**  `ClayStatement` is equivalent to the degreewise submodule containment. -/
+theorem clayStatement_iff_hodge_class_le (R : HodgeTheoryRealization.{u1, u2, u3}) :
+    R.ClayStatement ↔ ∀ (X : SmoothProjectiveVariety ℂ) (p : ℕ),
+      (R.assignment.data X).hodge_class p ≤ (R.assignment.data X).algebraic_cohomology p := by
+  unfold HodgeTheoryRealization.ClayStatement HodgeTheoryAssignment.ClayStatement
+    HodgeTheoryAssignment.Formulations.CycleSpan
+  constructor
+  · intro h X p x hx
+    exact (HodgeData.mem_algebraic_cohomology_iff_cycle_span (R.assignment.data X) p x).mpr
+      (h X p x hx)
+  · intro h X p x hx
+    exact (HodgeData.mem_algebraic_cohomology_iff_cycle_span (R.assignment.data X) p x).mp (h X p hx)
+
 end Tests.Hodge.ConstraintLedger
