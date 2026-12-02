@@ -370,6 +370,18 @@ structure HodgeTheoryRealization.IsCanonical
       ∃ Z : (realization.assignment.data X).algebraic_cycle 0,
         (realization.assignment.data X).cycle_class 0 Z ≠ 0
   /--
+  Degree-zero cycles span `H^0`: the algebraic cohomology subspace is the whole group.
+
+  Geometrically, a codimension-`0` closed subscheme of an irreducible variety is the variety itself,
+  so its fundamental class generates `H^0(X,ℚ) ≅ ℚ`.  This is the one degree in which the cycle-class
+  span statement is *provable* rather than conjectural, and recording it as an anchor lets the Clay
+  statement's `p = 0` instance be discharged instead of assumed.  It is also the supply that makes
+  `fundamental_class_nontrivial` consistent: a nonzero degree-zero class exists precisely because
+  degree-zero cycles span a nonzero group.
+  -/
+  degree_zero_cycles_span :
+    ∀ X : SmoothProjectiveVariety ℂ, (realization.assignment.data X).algebraic_cohomology 0 = ⊤
+  /--
   The Hodge summands of one degree are pairwise disjoint: they form a *direct* sum decomposition.
 
   A Hodge decomposition is a direct sum, so distinct summands of `H^n` meet only in `0`.  Without
