@@ -59,7 +59,7 @@ A review in September 2026 (with an independent contribution by Kevin Buzzard, P
 two of the formal statements are interface sketches whose data are not pinned down by the stated
 properties.
 
-- **Hodge — repaired.** Both Hodge defects are fixed:
+- **Hodge — repaired.** Three Hodge defects are fixed:
   (i) `points` was required to be in bijection with the whole `Scheme` hom-set `Spec ℂ ⟶ X`, which
   has more than continuum many elements whenever it is nonempty, while also injecting into a finite
   projective space; hence every variety was point-free and `ClayHodge` was vacuously true. It is now
@@ -69,8 +69,13 @@ properties.
   made `ClayHodge` force all even-degree rational cohomology to vanish. `IsCanonical` now carries
   `cycle_class_nontrivial`, which excludes the zero map
   (`Tests/Hodge/CycleClassUnconstrained.lean`).
-  `Tests/Hodge/OldVacuityRoute.lean` is a probe recording that the previous argument's first step no
-  longer type-checks. The statement is still an axiomatic interface: a fully faithful version needs
+  (iii) The Hodge summands were free up to inflation: replacing every in-degree summand by `⊤` kept
+  the data coherent and made every even-degree class a Hodge class, so `ClayHodge` at that data
+  demanded far more than the conjecture. `IsCanonical` now carries `hodge_summands_disjoint`, so
+  distinct summands of a degree must meet only in `0`
+  (`Tests/Hodge/MaximalHodgeBlocked.lean`).
+  `Probes/Hodge/OldVacuityRoute.lean` records that the previous vacuity argument's first step no longer
+  type-checks. The statement is still an axiomatic interface: a fully faithful version needs
   the analytic topology on `X(ℂ)`, singular cohomology with a defined Hodge decomposition, a defined
   cycle-class map, and the rational–complex comparison isomorphism, none of which exist in Mathlib.
 - **Yang–Mills.** The quantum-field-theory data are not tied to Yang–Mills theory or to

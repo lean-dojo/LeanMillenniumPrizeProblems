@@ -1,0 +1,109 @@
+import Problems.Hodge.Millennium
+
+/-!
+# What the current constraints pin, and what stays free
+
+Three defects of the September 2026 review are repaired: pointlessness, the zero cycle-class map,
+and inflation of the Hodge summands.  This file states how much freedom is left, as machine-checked
+facts rather than prose.
+
+**Result 1 (`scaled_cycle_class_is_canonical`).**  Scaling a canonical realization's cycle-class
+map by any nonzero rational keeps every `IsCanonical` field satisfied, so `cycle_class` is still not
+pinned to the geometric map.
+
+**Result 2 (`scaled_cycle_class_span_eq`).**  That freedom is benign for the conjecture: the
+subspace spanned by cycle classes is unchanged by a nonzero rescaling, so `ClayHodge` cannot be
+satisfied or refuted by rescaling alone.  The invariant is the *span*, not the map.
+-/
+
+open MillenniumHodge
+
+namespace Tests.Hodge.ConstraintLedger
+
+open VarietyDefinition
+
+universe u1 u2 u3
+
+/-- Rescale every cycle class by a nonzero rational; leave every other field alone. -/
+noncomputable def scaleCycles {X : SmoothProjectiveVariety ℂ} (c : ℚ) (hc : c ≠ 0)
+    (d : HodgeData.{u1, u2, u3} X) : HodgeData.{u1, u2, u3} X :=
+  { d with
+    cycle_class := fun p Z => c • d.cycle_class p Z
+    cycle_class_is_pp := by
+      intro p Z
+      have hmem : d.cycle_class p Z ∈ d.hodge_class p := d.cycle_class_mem_hodge_class p Z
+      exact Submodule.smul_mem _ _ hmem }
+
+/-- Nonzero rational scalars do not annihilate nonzero elements of a `ℚ`-vector space. -/
+theorem smul_ne_zero_of_ne_zero {M : Type*} [AddCommGroup M] [Module ℚ M] (c : ℚ) (hc : c ≠ 0)
+    {x : M} (hx : x ≠ 0) : c • x ≠ 0 := by
+  intro h
+  have := smul_eq_zero.mp h
+  rcases this with hc0 | hx0
+  · exact absurd hc0 hc
+  · exact absurd hx0 hx
+
+/-- Rescaling preserves Hodge-data coherence: no Hodge-theoretic field changes. -/
+theorem scaleCycles_coherent {X : SmoothProjectiveVariety ℂ} (c : ℚ) (hc : c ≠ 0)
+    (d : HodgeData.{u1, u2, u3} X) (coh : HodgeDataCoherence d) :
+    HodgeDataCoherence (scaleCycles c hc d) :=
+  ⟨coh.hodge_subspace_eq_bot_of_degree_ne, coh.hodge_class_eq_hodge_class_filtration⟩
+
+/-- The realization obtained by rescaling each cycle class. -/
+noncomputable def scaleRealization (R : HodgeTheoryRealization.{u1, u2, u3}) (c : ℚ) (hc : c ≠ 0) :
+    HodgeTheoryRealization.{u1, u2, u3} where
+  assignment :=
+    { data := fun X => scaleCycles c hc (R.assignment.data X)
+      coherent := fun X => scaleCycles_coherent c hc _ (R.assignment.coherent X) }
+  extension_injective := fun X n => R.extension_injective X n
+  hodge_decomposition_spans := fun X n => R.hodge_decomposition_spans X n
+
+/-- **Result 1.**  A nonzero rescaling of the cycle classes keeps the realization canonical. -/
+theorem scaled_cycle_class_is_canonical (R : HodgeTheoryRealization.{u1, u2, u3})
+    (hR : R.IsCanonical) (c : ℚ) (hc : c ≠ 0) :
+    (scaleRealization R c hc).IsCanonical where
+  rational_cohomology_is_betti := hR.rational_cohomology_is_betti
+  complex_cohomology_is_betti := hR.complex_cohomology_is_betti
+  algebraic_cycles_are_geometric := hR.algebraic_cycles_are_geometric
+  cycle_class_nontrivial := by
+    obtain ⟨X, p, Z, hZ⟩ := hR.cycle_class_nontrivial
+    refine ⟨X, p, Z, ?_⟩
+    show (c • (R.assignment.data X).cycle_class p Z) ≠ 0
+    exact smul_ne_zero_of_ne_zero c hc hZ
+  hodge_summands_disjoint := hR.hodge_summands_disjoint
+
+/-- Scaling a set of vectors by a nonzero rational does not change its span. -/
+theorem span_smul_image {M : Type*} [AddCommGroup M] [Module ℚ M] (c : ℚ) (hc : c ≠ 0)
+    (S : Set M) :
+    Submodule.span ℚ ((fun x => c • x) '' S) = Submodule.span ℚ S := by
+  apply le_antisymm
+  · rw [Submodule.span_le]
+    rintro _ ⟨x, hx, rfl⟩
+    exact Submodule.smul_mem _ _ (Submodule.subset_span hx)
+  · rw [Submodule.span_le]
+    intro x hx
+    have hx' : x = c⁻¹ • (c • x) := by
+      rw [smul_smul, inv_mul_cancel₀ hc, one_smul]
+    rw [hx']
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨x, hx, rfl⟩)
+
+/-- **Result 2.**  A nonzero rescaling leaves `algebraic_cohomology` unchanged, so the Clay
+statement -- which only tests that subspace -- is invariant under the freedom identified in
+Result 1. -/
+theorem scaled_cycle_class_span_eq {X : SmoothProjectiveVariety ℂ} (c : ℚ) (hc : c ≠ 0)
+    (d : HodgeData.{u1, u2, u3} X) (p : ℕ) :
+    (scaleCycles c hc d).algebraic_cohomology p = d.algebraic_cohomology p := by
+  show Submodule.span ℚ (Set.range (fun Z => c • d.cycle_class p Z)) =
+      Submodule.span ℚ (Set.range (d.cycle_class p))
+  have : Set.range (fun Z : d.algebraic_cycle p => c • d.cycle_class p Z) =
+      (fun x => c • x) '' Set.range (d.cycle_class p) := by
+    ext y
+    constructor
+    · rintro ⟨Z, rfl⟩
+      exact ⟨d.cycle_class p Z, ⟨Z, rfl⟩, rfl⟩
+    · rintro ⟨x, ⟨Z, rfl⟩, rfl⟩
+      exact ⟨Z, rfl⟩
+  rw [this]
+  exact span_smul_image c hc _
+
+end Tests.Hodge.ConstraintLedger

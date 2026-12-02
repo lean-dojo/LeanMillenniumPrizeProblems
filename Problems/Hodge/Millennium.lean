@@ -356,6 +356,22 @@ structure HodgeTheoryRealization.IsCanonical
   cycle_class_nontrivial :
     ∃ (X : SmoothProjectiveVariety ℂ) (p : ℕ) (Z : (realization.assignment.data X).algebraic_cycle p),
       (realization.assignment.data X).cycle_class p Z ≠ 0
+  /--
+  The Hodge summands of one degree are pairwise disjoint: they form a *direct* sum decomposition.
+
+  A Hodge decomposition is a direct sum, so distinct summands of `H^n` meet only in `0`.  Without
+  this the summands are free up to inflation: replacing every in-degree summand by `⊤` still
+  satisfies `HodgeDataCoherence` and `hodge_decomposition_spans`, and then every class of `H^{2p}`
+  counts as a Hodge class.  `ClayHodge` instantiated at that data would demand that *every*
+  even-degree rational class be a combination of cycle classes -- strictly stronger than the Hodge
+  conjecture, and false for a variety with a transcendental class.  See
+  `Probes/Hodge/MaximalHodge.lean`.
+  -/
+  hodge_summands_disjoint :
+    ∀ (X : SmoothProjectiveVariety ℂ) (n p q p' q' : ℕ),
+      p + q = n → p' + q' = n → (p, q) ≠ (p', q') →
+        (realization.assignment.data X).hodge_subspace n p q ⊓
+          (realization.assignment.data X).hodge_subspace n p' q' = ⊥
 
 namespace HodgeTheoryRealization
 
