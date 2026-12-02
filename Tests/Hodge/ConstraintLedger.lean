@@ -106,4 +106,24 @@ theorem scaled_cycle_class_span_eq {X : SmoothProjectiveVariety ℂ} (c : ℚ) (
   rw [this]
   exact span_smul_image c hc _
 
+/-- A non-unit rational rescaling really changes the cycle-class map: at a nonzero class the two
+functions disagree.  This strengthens Result 1 from "another canonical realization exists" to
+"a genuinely different map is still admitted".
+
+The hypothesis is stated over `ℚ` directly (`c ≠ 0` and `c ≠ 1`), so no side condition is hidden
+in a `have`. -/
+theorem scaled_cycle_class_map_ne {X : SmoothProjectiveVariety ℂ} (d : HodgeData.{u1, u2, u3} X)
+    (c : ℚ) (hc0 : c ≠ 0) (hc1 : c ≠ 1) (p : ℕ) (Z : d.algebraic_cycle p)
+    (hZ : d.cycle_class p Z ≠ 0) :
+    (fun _ : Unit => (scaleCycles c hc0 d).cycle_class p Z) ≠
+      (fun _ : Unit => d.cycle_class p Z) := by
+  intro h
+  have hcx : c • d.cycle_class p Z = d.cycle_class p Z := congrFun h ()
+  apply hZ
+  have hmul : (c - 1) • d.cycle_class p Z = 0 := by
+    rw [sub_smul, one_smul, hcx, sub_self]
+  rcases smul_eq_zero.mp hmul with hz | hz
+  · exact absurd hz (sub_ne_zero.mpr hc1)
+  · exact hz
+
 end Tests.Hodge.ConstraintLedger
