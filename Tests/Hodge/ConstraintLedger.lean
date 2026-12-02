@@ -130,4 +130,30 @@ theorem scaled_cycle_class_map_ne {X : SmoothProjectiveVariety ℂ} (d : HodgeDa
   · exact absurd hz (sub_ne_zero.mpr hc1)
   · exact hz
 
+/-! ### Result 4: the nontrivial-cycle axiom has a real consequence
+
+Axiom (ii) of `IsCanonical` says the cycle-class map is not identically zero.  That is not a cosmetic
+check: it forces the algebraic cohomology subspace to be nonzero, so the Clay statement at that data
+is *about* something rather than satisfied by a trivial span. -/
+
+/-- **Result 4.**  A nonzero cycle class makes the algebraic cohomology subspace nonzero. -/
+theorem algebraic_cohomology_ne_bot_of_cycle_class_ne_zero
+    {X : SmoothProjectiveVariety ℂ} (d : HodgeData.{u1, u2, u3} X) (p : ℕ)
+    (Z : d.algebraic_cycle p) (hZ : d.cycle_class p Z ≠ 0) :
+    d.algebraic_cohomology p ≠ ⊥ := by
+  intro hbot
+  apply hZ
+  have hmem : d.cycle_class p Z ∈ d.algebraic_cohomology p := d.cycle_class_mem_algebraic p Z
+  rw [hbot] at hmem
+  simpa using hmem
+
+/-- Consequently, every canonical realization assigns at least one variety whose algebraic
+cohomology is nonzero.  So axiom (ii) propagates to a statement about the Clay hypothesis itself. -/
+theorem canonical_gives_nonzero_algebraic_cohomology
+    (R : HodgeTheoryRealization.{u1, u2, u3}) (hR : R.IsCanonical) :
+    ∃ (X : SmoothProjectiveVariety ℂ) (p : ℕ),
+      (R.assignment.data X).algebraic_cohomology p ≠ ⊥ := by
+  obtain ⟨X, p, Z, hZ⟩ := hR.cycle_class_nontrivial
+  exact ⟨X, p, algebraic_cohomology_ne_bot_of_cycle_class_ne_zero (R.assignment.data X) p Z hZ⟩
+
 end Tests.Hodge.ConstraintLedger
