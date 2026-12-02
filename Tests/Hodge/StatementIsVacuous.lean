@@ -72,4 +72,44 @@ theorem repaired_interface_admits_a_point :
     ∃ (_ : Type) (_ : Nonempty SpecSections), True :=
   ⟨SpecSections, spec_sections_inhabited, trivial⟩
 
+/-! ### A genuine inhabitant of the variety type
+
+The point type being inhabited is necessary but not sufficient: the historical defect made
+`SmoothProjectiveVariety ℂ` itself empty.  The structure below is an actual member of that type,
+built from `Spec ℂ` with the identity structure morphism, the discrete topology on its single
+section, and the trivial embedding into `ℙ^0(ℂ)`.  This closes the vacuity route *constructively*
+rather than only ruling out the old argument. -/
+
+/-- A separation principle for sections: `Unit` is equivalent to the section type, because a
+section of the identity is forced to be the identity itself.  Using `Unit` as the point type keeps
+the topology and compactness instances trivial while the equivalence is still the *honest* one the
+interface demands. -/
+noncomputable def unitEquivSections : Unit ≃ SpecSections :=
+  Equiv.ofBijective (fun _ => ⟨𝟙 _, rfl⟩)
+    ⟨fun _ _ _ => Subsingleton.elim _ _, fun b => ⟨(), by
+      have hb : b.1 = 𝟙 (Spec (CommRingCat.of ℂ)) := by simpa using b.2
+      exact Subtype.ext hb.symm⟩⟩
+
+/-- `Spec ℂ` itself, presented as a smooth projective variety over `ℂ`. -/
+noncomputable def specVariety : SmoothProjectiveVariety ℂ where
+  X := Spec (CommRingCat.of ℂ)
+  structure_map := 𝟙 (Spec (CommRingCat.of ℂ))
+  smooth := inferInstance
+  proper := inferInstance
+  realization :=
+    { points := Unit
+      points_equiv_scheme_points := unitEquivSections
+      topology := ⊥
+      complex_dimension := 0
+      projective_embedding :=
+        { ambient_dimension := 0
+          projective_coord := fun _ => projZero
+          injective := fun a b _ => Subsingleton.elim a b }
+      compact := inferInstance }
+
+/-- **The variety type is inhabited.**  Under the old encoding `SmoothProjectiveVariety ℂ` had no
+members at all, so every statement quantified over it was vacuous. -/
+theorem variety_type_inhabited : Nonempty (SmoothProjectiveVariety ℂ) :=
+  ⟨specVariety⟩
+
 end Tests.Hodge.StatementIsVacuous
