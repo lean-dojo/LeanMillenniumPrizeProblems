@@ -236,4 +236,36 @@ theorem hodge_filtration_self_le_subspace (R : HodgeTheoryRealization.{u1, u2, u
   subst hae
   rw [Nat.sub_self]
 
+/-! Result 8: rescaling does not change the algebraic cohomology of a realization
+
+Result 2 proved that the *span* of cycle classes is invariant under rescaling.  The Clay condition
+is a containment of submodules, so this theorem states the realization-level consequence directly:
+the rescaled realization has the same algebraic cohomology in every degree.  The Clay statement is
+then immediate, and the freedom identified in Result 1 is provably harmless to the target. -/
+
+/-- **Result 8.**  Rescaling preserves algebraic cohomology at every degree. -/
+theorem scaleRealization_algebraic_cohomology_eq (R : HodgeTheoryRealization.{u1, u2, u3})
+    (c : ℚ) (hc : c ≠ 0) (X : SmoothProjectiveVariety ℂ) (p : ℕ) :
+    ((scaleRealization R c hc).assignment.data X).algebraic_cohomology p =
+      (R.assignment.data X).algebraic_cohomology p :=
+  scaled_cycle_class_span_eq c hc (R.assignment.data X) p
+
+/-- Rescaling leaves every Hodge class space unchanged: only `cycle_class` is touched, and
+`hodge_class` does not read it. -/
+theorem scaleRealization_hodge_class_eq (R : HodgeTheoryRealization.{u1, u2, u3})
+    (c : ℚ) (hc : c ≠ 0) (X : SmoothProjectiveVariety ℂ) (p : ℕ) :
+    ((scaleRealization R c hc).assignment.data X).hodge_class p =
+      (R.assignment.data X).hodge_class p := rfl
+
+/-- **Result 8, Clay form.**  The rescaled realization satisfies the Clay containment in every
+degree exactly when the original does. -/
+theorem scaleRealization_hodgeConjecture_iff (R : HodgeTheoryRealization.{u1, u2, u3})
+    (c : ℚ) (hc : c ≠ 0) (X : SmoothProjectiveVariety ℂ) :
+    _root_.MillenniumHodge.HodgeConjecture X ((scaleRealization R c hc).assignment.data X) ↔
+      _root_.MillenniumHodge.HodgeConjecture X (R.assignment.data X) := by
+  refine forall_congr' fun p => ?_
+  rw [scaleRealization_algebraic_cohomology_eq R c hc X p,
+    scaleRealization_hodge_class_eq R c hc X p]
+  exact Iff.rfl
+
 end Tests.Hodge.ConstraintLedger
