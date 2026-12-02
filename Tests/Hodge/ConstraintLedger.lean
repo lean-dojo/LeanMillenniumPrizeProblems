@@ -156,4 +156,23 @@ theorem canonical_gives_nonzero_algebraic_cohomology
   obtain ⟨X, p, Z, hZ⟩ := hR.cycle_class_nontrivial
   exact ⟨X, p, algebraic_cohomology_ne_bot_of_cycle_class_ne_zero (R.assignment.data X) p Z hZ⟩
 
+/-! ### Result 5: the Hodge filtration is decreasing in `p`
+
+The Clay PDF's filtration satisfies `F^{p+1} ⊆ F^p`.  That is a structural property of the
+interface, and it is needed before any statement about the filtration can be phrased correctly. -/
+
+/-- **Result 5.**  The Hodge filtration is antitone in `p`. -/
+theorem hodge_filtration_antitone {X : SmoothProjectiveVariety ℂ} (d : HodgeData.{u1, u2, u3} X)
+    (n : ℕ) : Antitone (fun p : ℕ => d.hodge_filtration n p) := by
+  intro p p' hp
+  dsimp [HodgeData.hodge_filtration]
+  refine iSup_le fun a => iSup_le fun ha => iSup_le fun han => ?_
+  exact le_iSup_of_le a (le_iSup_of_le (le_trans hp ha) (le_iSup_of_le han le_rfl))
+
+/-- Consequence: if one filtration level vanishes, every later (smaller) level vanishes too. -/
+theorem hodge_filtration_eq_bot_of_le {X : SmoothProjectiveVariety ℂ} (d : HodgeData.{u1, u2, u3} X)
+    (n p p' : ℕ) (hpp : p ≤ p') (hbot : d.hodge_filtration n p = ⊥) :
+    d.hodge_filtration n p' = ⊥ :=
+  le_bot_iff.mp (hbot ▸ hodge_filtration_antitone d n hpp)
+
 end Tests.Hodge.ConstraintLedger
