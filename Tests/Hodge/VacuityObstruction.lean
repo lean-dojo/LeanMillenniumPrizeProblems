@@ -48,11 +48,13 @@ theorem canonical_pins_cohomology_up_to_linear_equiv
 
 /-- **The obstruction, stated sharply.**  A canonical realization must have a nonzero cycle class
 while its cohomology is linearly equivalent to Betti cohomology.  So *some* degree of the Betti
-cohomology of *some* variety has to be nontrivial.  A nontrivial Betti group in turn needs a
-non-singleton `X(ℂ)` together with singular *cohomology*; Mathlib provides singular homology only,
-so this obligation cannot be discharged from the current library.
+cohomology of *some* variety has to be nontrivial.
 
-This theorem records that the requirement is real rather than bookkeeping. -/
+This theorem records that the requirement is real rather than bookkeeping.  It does **not** claim
+that the requirement is unmeetable: `Tests/Hodge/InhabitanceLedger.lean` shows the Betti object and
+its module structures are available in this library.  What is still missing is the uniform-scope
+content -- a Hodge decomposition for every variety and degree at once, a geometric cycle-class map,
+and a codimension for `IdealSheafData`. -/
 theorem canonical_needs_nontrivial_betti
     (R : HodgeTheoryRealization.{u1, u2, u3}) (hR : R.IsCanonical) :
     ∃ (X : SmoothProjectiveVariety ℂ) (p : ℕ),
