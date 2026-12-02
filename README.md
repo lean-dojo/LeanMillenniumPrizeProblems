@@ -68,7 +68,11 @@ properties.
   (ii) `cycle_class` was free data, so replacing it by zero preserved every "canonical" anchor and
   made `ClayHodge` force all even-degree rational cohomology to vanish. `IsCanonical` now carries
   `cycle_class_nontrivial`, which excludes the zero map
-  (`Tests/Hodge/CycleClassUnconstrained.lean`).
+  (`Tests/Hodge/CycleClassUnconstrained.lean`), **and** `fundamental_class_nontrivial`: a variety
+  with a complex point has a nonzero degree-`0` cycle class, its fundamental class. The second
+  constraint is degree-specific rather than "nonzero somewhere"
+  (`Tests/Hodge/FundamentalClassSharpening.lean`, which also shows the degree-`0` constraints do not
+  themselves forbid such a class).
   (iii) The Hodge summands were free up to inflation: replacing every in-degree summand by `⊤` kept
   the data coherent and made every even-degree class a Hodge class, so `ClayHodge` at that data
   demanded far more than the conjecture. `IsCanonical` now carries `hodge_summands_disjoint`, so
