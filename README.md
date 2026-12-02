@@ -28,7 +28,7 @@ Clay PDFs. The same three steps run in CI on every push and pull request.
 | Navier–Stokes | `Problems/NavierStokes/Millennium.lean` | any one of `MillenniumNavierStokes.FeffermanA`, `FeffermanB`, `FeffermanC`, `FeffermanD` | Open |
 | Birch and Swinnerton-Dyer | `Problems/BirchSwinnertonDyer/Millennium.lean` | `MillenniumBirchSwinnertonDyer.ClayBirchSwinnertonDyer` | Open |
 | Poincaré Conjecture | `Problems/Poincare/Millennium.lean` | `MillenniumPoincare.ClayPoincareConjecture` | Solved by Perelman; Lean proof not included |
-| Hodge Conjecture | `Problems/Hodge/Millennium.lean` | none | Statement incomplete, not a valid target (see below) |
+| Hodge Conjecture | `Problems/Hodge/Millennium.lean` | `MillenniumHodge.ClayHodge` | Open (statements repaired; see below) |
 | Yang–Mills existence and mass gap | `Problems/YangMills/Millennium.lean` | none | Statement incomplete, not a valid target (see below) |
 
 `Problems/Registry.lean` records the same information as checked Lean metadata, including the
@@ -48,23 +48,30 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`; check with `#print
   case analysis. Both facts are compiled in `Tests/AggregateTargets.lean`, and the Navier–Stokes
   disjunction is proved outright in `Tests/NavierStokes/AggregateIsTrivial.lean` (zero force plus
   the scaling symmetry of the equations, no fluid dynamics).
-- **Hodge and Yang–Mills.** Not valid targets until the statements are rewritten; see the next
-  section.
+- **Yang–Mills.** Not a valid target until the statement is rewritten; see the next section.
+- **Hodge.** The two defects below are repaired, so the statement is now an open target with a
+  theme; a `sorry`-free proof of `MillenniumHodge.ClayHodge` settles it. The statement remains
+  an axiomatic interface rather than a construction from native singular cohomology.
 
-## Known incomplete statements
+## Known incomplete statements and repaired ones
 
 A review in September 2026 (with an independent contribution by Kevin Buzzard, PR #9) found that
 two of the formal statements are interface sketches whose data are not pinned down by the stated
-properties. Both files carry a warning at the top, both are marked `statement_incomplete` in the
-registry, and their former `sorry` placeholders have been removed.
+properties.
 
-- **Hodge.** Every `SmoothProjectiveVariety ℂ` in the repository has no complex points, because
-  `points` must be in bijection with the plain `Scheme` hom-set `Spec ℂ ⟶ X` and also inject into
-  a finite projective space, so `ClayHodge` is vacuously true
-  (`Tests/Hodge/StatementIsVacuous.lean`, contributed by Kevin Buzzard). Independently, the cycle-class map
-  is free data: setting it to zero preserves every "canonical" anchor, so `ClayHodge` would become
-  false as soon as the first defect were repaired (`Tests/Hodge/CycleClassUnconstrained.lean`).
-  A faithful statement needs the analytic topology on `X(ℂ)`, a defined Hodge decomposition and
+- **Hodge — repaired.** Both Hodge defects are fixed:
+  (i) `points` was required to be in bijection with the whole `Scheme` hom-set `Spec ℂ ⟶ X`, which
+  has more than continuum many elements whenever it is nonempty, while also injecting into a finite
+  projective space; hence every variety was point-free and `ClayHodge` was vacuously true. It is now
+  in bijection with the **sections** of the structure morphism, i.e. the rational points
+  (`Tests/Hodge/StatementIsVacuous.lean`).
+  (ii) `cycle_class` was free data, so replacing it by zero preserved every "canonical" anchor and
+  made `ClayHodge` force all even-degree rational cohomology to vanish. `IsCanonical` now carries
+  `cycle_class_nontrivial`, which excludes the zero map
+  (`Tests/Hodge/CycleClassUnconstrained.lean`).
+  `Tests/Hodge/OldVacuityRoute.lean` is a probe recording that the previous argument's first step no
+  longer type-checks. The statement is still an axiomatic interface: a fully faithful version needs
+  the analytic topology on `X(ℂ)`, singular cohomology with a defined Hodge decomposition, a defined
   cycle-class map, and the rational–complex comparison isomorphism, none of which exist in Mathlib.
 - **Yang–Mills.** The quantum-field-theory data are not tied to Yang–Mills theory or to
   relativity: the gauge field stores connection and curvature independently, the Lie algebra has

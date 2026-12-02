@@ -343,6 +343,19 @@ structure HodgeTheoryRealization.IsCanonical
       ∀ (X : SmoothProjectiveVariety ℂ) (p : ℕ),
         Nonempty ((realization.assignment.data X).algebraic_cycle p ≃
           {Z : GeometricAlgebraicCycle X // codimension X Z = p})
+  /--
+  The cycle-class map is not identically zero.
+
+  This is the weakest checkable consequence of "the cycle-class map is the geometric one": the
+  identically zero map is not a cycle-class map at all, since e.g. the fundamental class of a
+  projective variety is a nonzero class.  Without some such constraint the interface admits
+  `killCycles` (see `Tests/Hodge/CycleClassUnconstrained.lean`), under which the Clay
+  statement forces every even-degree rational cohomology group to vanish and therefore becomes
+  false as soon as a variety has a complex point.
+  -/
+  cycle_class_nontrivial :
+    ∃ (X : SmoothProjectiveVariety ℂ) (p : ℕ) (Z : (realization.assignment.data X).algebraic_cycle p),
+      (realization.assignment.data X).cycle_class p Z ≠ 0
 
 namespace HodgeTheoryRealization
 

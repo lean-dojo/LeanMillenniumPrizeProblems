@@ -16,7 +16,7 @@ import Mathlib.LinearAlgebra.Projectivization.Basic
 
 namespace VarietyDefinition
 
-open AlgebraicGeometry Scheme Complex
+open AlgebraicGeometry Scheme Complex CategoryTheory
 open scoped BigOperators
 
 universe u v u₁ u₂ u₃
@@ -76,9 +76,18 @@ structure SmoothProjectiveRealization (K : Type*) [Field K]
     (X : Scheme) (structure_map : X ⟶ Spec (.of K)) where
   /-- Chosen presentation of the `K`-valued points of the variety. -/
   points : Type*
-  /-- The chosen points are exactly scheme morphisms `Spec K ⟶ X`. -/
+  /--
+  The chosen points are exactly the `K`-rational points: scheme morphisms `Spec K ⟶ X` that
+  split the structure morphism (a section of `X ⟶ Spec K`).
+
+  Bijecting with the full hom-set `Spec K ⟶ X` would be wrong: for `K = ℂ` the full hom-set has
+  cardinality strictly greater than the continuum whenever it is nonempty (`ℂ` has more than
+  continuum many ring endomorphisms), so a `points` type that must also inject into a finite
+  `ℙ^N(ℂ)` is forced to be empty.  That made the previous statement vacuously true
+  (`Tests/Hodge/StatementIsVacuous.lean`).
+  -/
   points_equiv_scheme_points :
-    points ≃ (Spec (.of K) ⟶ X)
+    points ≃ { f : Spec (.of K) ⟶ X // f ≫ structure_map = 𝟙 (Spec (.of K)) }
   /-- Topology on the points. -/
   topology : TopologicalSpace points
   /-- Complex dimension of the nonsingular variety. -/

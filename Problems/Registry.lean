@@ -113,12 +113,12 @@ def hodge_conjecture : ClayProblem where
   statement := MillenniumHodge.ClayHodge.{0, 0, 0}
   statement_declaration := "MillenniumHodge.ClayHodge"
   prize_theorem_declaration := none
-  status := ProblemStatus.statement_incomplete
+  status := ProblemStatus.open_problem
   resolution_shape := ResolutionShape.prove
   resolution_note :=
-    "Not a valid target. The statement is vacuously true because no SmoothProjectiveVariety has a complex point (PR #9), and it would become false once that is repaired because the cycle-class map is free data (Tests/Hodge/CycleClassUnconstrained.lean)."
+    "The two defects of the September 2026 review are repaired. (i) Points are now the sections of the structure morphism (the rational points), not the whole hom-set Spec C ⟶ X, so a variety may have complex points and the statement is no longer vacuously true; see Tests/Hodge/StatementIsVacuous.lean. (ii) IsCanonical now requires a nonzero cycle class, so the identically zero cycle-class map is excluded and the statement no longer forces even-degree rational cohomology to vanish; see Tests/Hodge/CycleClassUnconstrained.lean. A sorry-free proof of ClayHodge remains outstanding."
   formalization_note :=
-    "Axiomatic interface sketch. A faithful statement needs the analytic topology on X(C), singular cohomology with a defined Hodge decomposition and cycle-class map, and the rational-complex comparison isomorphism, none of which exist in Mathlib yet."
+    "The statement is still an axiomatic interface over selected data rather than a construction from native singular cohomology: complex cohomology, Hodge summands, the cycle-class map and the rational-complex comparison are fields of HodgeData, constrained by coherence plus the IsCanonical anchors. A faithful construction needs the analytic topology on X(C), singular cohomology with a defined Hodge decomposition, a defined cycle-class map and the comparison isomorphism, none of which exist in Mathlib yet. The statement is nevertheless no longer vacuous or refutable by data substitution."
   related_declarations := [
     "MillenniumHodge.HodgeTheoryAssignment.ClayStatement",
     "MillenniumHodge.HodgeTheoryRealization",
@@ -209,7 +209,7 @@ theorem all_problems.length_eq : all_problems.length = 7 := by
   decide
 
 /-- Count of open entries with faithful statements. -/
-theorem open_problems.length_eq : open_problems.length = 4 := by
+theorem open_problems.length_eq : open_problems.length = 5 := by
   decide
 
 /-- Count of solved entries. -/
@@ -217,7 +217,7 @@ theorem solved_problems.length_eq : solved_problems.length = 1 := by
   decide
 
 /-- Count of entries whose statement is incomplete. -/
-theorem incomplete_problems.length_eq : incomplete_problems.length = 2 := by
+theorem incomplete_problems.length_eq : incomplete_problems.length = 1 := by
   decide
 
 end MillenniumProblems
