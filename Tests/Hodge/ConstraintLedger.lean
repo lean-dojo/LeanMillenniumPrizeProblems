@@ -206,4 +206,34 @@ theorem clay_condition_forces_zero_hodge_class_of_zero_cycles
   rw [hbot] at hspan
   exact le_bot_iff.mp hspan
 
+/-! Result 7: the filtration endpoints
+
+The Clay formulation says F^0 is everything and F^{n+1} vanishes.  Only the first is a consequence
+of the interface: `hodge_decomposition_spans` forces it.  The second is not -- F^n is the summand
+`H^{n,0}`, so it vanishes only if that summand does, which is a property of the data and not of the
+interface.  Recording both keeps a later reader from assuming too much. -/
+
+/-- **Result 7a.**  `F^0 H^n` is the whole cohomology group. -/
+theorem hodge_filtration_zero_eq_top (R : HodgeTheoryRealization.{u1, u2, u3})
+    (X : SmoothProjectiveVariety ℂ) (n : ℕ) :
+    (R.assignment.data X).hodge_filtration n 0 = ⊤ := by
+  rw [eq_top_iff, ← R.hodge_decomposition_spans X n]
+  refine iSup_le fun p => iSup_le fun q => iSup_le fun hpq => ?_
+  have hp : p ≤ n := by omega
+  have hq : q = n - p := by omega
+  rw [hq]
+  exact (R.assignment.data X).hodge_subspace_le_hodge_filtration (n := n) (p := 0)
+    (a := p) (Nat.zero_le p) hp
+
+/-- **Result 7b.**  `F^n H^n` is exactly the top-degree summand `H^{n,0}`, so its vanishing is a
+property of the data rather than of the interface. -/
+theorem hodge_filtration_self_le_subspace (R : HodgeTheoryRealization.{u1, u2, u3})
+    (X : SmoothProjectiveVariety ℂ) (n : ℕ) :
+    (R.assignment.data X).hodge_filtration n n ≤ (R.assignment.data X).hodge_subspace n n 0 := by
+  dsimp [HodgeData.hodge_filtration]
+  refine iSup_le fun a => iSup_le fun ha => iSup_le fun han => ?_
+  have hae : a = n := by omega
+  subst hae
+  rw [Nat.sub_self]
+
 end Tests.Hodge.ConstraintLedger
