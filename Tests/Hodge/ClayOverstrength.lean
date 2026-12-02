@@ -245,4 +245,46 @@ theorem clayHodge_iff_full_span_all :
     exact (HodgeData.mem_algebraic_cohomology_iff_cycle_span (R.assignment.data X) p x).mp
       (by rw [hspan R hR X p]; exact Submodule.mem_top)
 
+/-! ### A geometric refutation predicate
+
+A rational class that no algebraic cycle combination can produce is exactly what a variety with
+transcendental cohomology has (e.g. a K3 surface: `b₂ = 22` but `Pic = 20`).  Naming it makes the
+refutation below read as geometry rather than as data substitution. -/
+
+/-- `R` admits a rational class that is **not** algebraic: a transcendental rational class. -/
+def TranscendentalRationalClass (R : HodgeTheoryRealization.{u1, u2, u3}) : Prop :=
+  ∃ (X : SmoothProjectiveVariety ℂ) (p : ℕ) (x : (R.assignment.data X).cohomology_q (2 * p)),
+    x ∉ (R.assignment.data X).algebraic_cohomology p
+
+/-- **A faithful realization refutes `ClayHodge`.**  If a canonical realization has a
+transcendental rational class -- as the Hodge theory of any variety with `b₂ > Pic` does -- then
+`ClayHodge` is false, because the inflated realization of that same data is canonical and forces full
+cycle span.  This is the sharpest form of the over-strength defect: not "too strong", but *false*. -/
+theorem clayHodge_false_of_transcendental (R : HodgeTheoryRealization.{u1, u2, u3})
+    (hR : R.IsCanonical) (ht : TranscendentalRationalClass R) : ¬ ClayHodge.{u1, u2, u3} := by
+  rintro hclay
+  obtain ⟨X, p, x, hx⟩ := ht
+  refine hx ?_
+  rw [clayHodge_forces_full_span R hR hclay X p]
+  exact Submodule.mem_top
+
+/-- Contrapositive: `ClayHodge` denies the existence of transcendental rational classes in every
+canonical realization. -/
+theorem clayHodge_forbids_transcendental :
+    ClayHodge.{u1, u2, u3} →
+      ∀ R : HodgeTheoryRealization.{u1, u2, u3}, R.IsCanonical →
+        ¬ TranscendentalRationalClass R := by
+  intro hclay R hR ht
+  exact clayHodge_false_of_transcendental R hR ht hclay
+
+/-- Consistency: a transcendental class can never sit in degree zero.  Degree-zero cycles span
+`H⁰` for every canonical realization, so the refutation must come from `p ≥ 1` -- matching
+`Tests/Hodge/ClayReducesToOne.lean`, which reduces the Clay statement to the positive degrees. -/
+theorem transcendental_degree_pos (R : HodgeTheoryRealization.{u1, u2, u3})
+    (hR : R.IsCanonical) (X : SmoothProjectiveVariety ℂ)
+    (x : (R.assignment.data X).cohomology_q 0)
+    (hx : x ∉ (R.assignment.data X).algebraic_cohomology 0) : False := by
+  rw [hR.degree_zero_cycles_span X] at hx
+  exact hx Submodule.mem_top
+
 end Tests.Hodge.ClayOverstrength
