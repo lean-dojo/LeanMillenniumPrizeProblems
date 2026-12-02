@@ -82,6 +82,15 @@ properties.
   type-checks. The statement is still an axiomatic interface: a fully faithful version needs
   the analytic topology on `X(ℂ)`, singular cohomology with a defined Hodge decomposition, a defined
   cycle-class map, and the rational–complex comparison isomorphism, none of which exist in Mathlib.
+    **Proved fragment.**  Degree zero is not conjectural: a codimension-`0` closed subscheme of an
+  irreducible variety is the variety itself, so degree-zero cycles span `H^0(X,ℚ) ≌ ℚ`.
+  `IsCanonical` records this as `degree_zero_cycles_span`, and
+  `Tests/Hodge/DegreeZeroProvable.lean` proves it discharges the Clay containment at `p = 0` for
+  *every* canonical realization (`canonical_hodgeConjecture_degree_zero`).
+  `Tests/Hodge/AnchorConsistency.lean` shows the degree-zero anchors are jointly consistent:
+  `degree_zero_anchors_force_nontrivial` proves the pair forces `H^0` to be nontrivial, while
+  `zero_model_span_shape` shows the span anchor alone is vacuous on a trivial group.
+
   **Open gap (inhabitance).** `ClayHodge` quantifies over `IsCanonical` realizations; an empty class
   would make it vacuously true again. `Tests/Hodge/VacuityAudit.lean` proves the conditional
   (`clay_hodge_vacuous_of_no_canonical`) and `Tests/Hodge/VacuityObstruction.lean` proves a canonical
