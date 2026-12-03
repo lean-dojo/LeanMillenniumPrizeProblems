@@ -209,4 +209,80 @@ theorem proper_model_satisfies_anchors (X : SmoothProjectiveVariety ℂ) :
   ⟨modelData_coherent X, modelData_algebraic_zero_top X, modelData_disjoint X,
     modelData_proper X⟩
 
+/-! ### Completing the proper model as a realization-level package
+
+`modelData` already has coherence, degree-zero span and pairwise-disjoint summands.  Two things are
+still missing before it can stand for a realization: the decomposition must span every degree, and
+it should be checked that the Hodge conjectures actually *holds* there -- otherwise the package would
+be a counterexample rather than a witness of non-vacuity. -/
+
+/-- The decomposition spans every degree: the `H^{0,n}` summand fills degree `n`. -/
+theorem modelData_decomposition_spans (X : SmoothProjectiveVariety ℂ) :
+    ∀ n : ℕ, (⨆ p : ℕ, ⨆ q : ℕ, ⨆ (_h : p + q = n),
+      (modelData X).hodge_subspace n p q) = ⊤ := by
+  intro n
+  refine le_antisymm le_top ?_
+  calc ⊤ = (modelData X).hodge_subspace n 0 n := by
+        rw [modelData_subspace]; exact (modelSubspace_zero n).symm
+    _ ≤ (⨆ p : ℕ, ⨆ q : ℕ, ⨆ (_h : p + q = n), (modelData X).hodge_subspace n p q) := by
+        refine le_trans ?_ (le_iSup (fun p : ℕ => ⨆ q : ℕ, ⨆ (_h : p + q = n),
+          (modelData X).hodge_subspace n p q) 0)
+        refine le_trans ?_ (le_iSup (fun q : ℕ => ⨆ (_h : 0 + q = n),
+          (modelData X).hodge_subspace n 0 q) n)
+        exact le_iSup (fun (_h : 0 + n = n) => (modelData X).hodge_subspace n 0 n) (by omega)
+
+/-- In every positive degree the algebraic cohomology is `⊥`: the cycle-class map is zero there. -/
+theorem modelData_algebraic_bot_of_pos (X : SmoothProjectiveVariety ℂ) {p : ℕ} (hp : p ≠ 0) :
+    (modelData X).algebraic_cohomology p = ⊥ := by
+  rw [HodgeData.algebraic_cohomology, Submodule.span_eq_bot]
+  intro x hx
+  obtain ⟨Z, rfl⟩ := hx
+  show (if p = 0 then Z else (0 : ℚ)) = (0 : ℚ)
+  rw [if_neg hp]
+
+/-- The Hodge conjecture holds at the proper model -- but **vacuously** in every positive degree.  This
+must be stated plainly: the containment is `⊥ ≤ ⊥` there, so the package is NOT a witness of the
+conjecture's content, only of its admissibility.  `modelData_vacuous_in_positive_degree` records the
+vacuous part explicitly. -/
+theorem modelData_hodgeConjecture (X : SmoothProjectiveVariety ℂ) :
+    _root_.MillenniumHodge.HodgeConjecture X (modelData X) := by
+  intro p
+  by_cases hp : p = 0
+  · subst hp
+    rw [modelData_hodge_class_zero X, modelData_algebraic_zero_top X]
+  · rw [modelData_hodge_class_bot X hp, modelData_algebraic_bot_of_pos X hp]
+
+/-- **The vacuity, stated.**  In every positive degree both sides of the containment are `⊥`, while
+the ambient module is nontrivial.  So `modelData` satisfies the conjecture *vacuously* above degree
+zero -- it is an admissible package, not a substantive witness. -/
+theorem modelData_vacuous_in_positive_degree (X : SmoothProjectiveVariety ℂ) {p : ℕ} (hp : p ≠ 0) :
+    (modelData X).hodge_class p = ⊥ ∧ (modelData X).algebraic_cohomology p = ⊥ ∧
+      Nontrivial ((modelData X).cohomology_q (2 * p)) := by
+  refine ⟨modelData_hodge_class_bot X hp, modelData_algebraic_bot_of_pos X hp, ?_⟩
+  rw [modelData_cohomology_q]
+  infer_instance
+
+/-! ### Inhabitance of the realization type itself
+
+`HodgeTheoryRealization` requires a varietywise assignment that is coherent, has injective rational
+complexification, and has spanning Hodge summands.  `modelData` supplies all three, so the realization
+type is **non-empty**.  That is a different statement from `IsCanonical` being inhabited (which needs
+the Betti and geometric-cycle anchors), and it rules out one vacuity route. -/
+
+/-- The varietywise assignment built from `modelData`. -/
+noncomputable def modelAssignment : HodgeTheoryAssignment.{0, 0, 0} where
+  data := fun X => modelData X
+  coherent := fun X => modelData_coherent X
+
+/-- The realization built from it. -/
+noncomputable def modelRealization : HodgeTheoryRealization.{0, 0, 0} where
+  assignment := modelAssignment
+  extension_injective := fun X n => modelData_extension_injective X n
+  hodge_decomposition_spans := fun X n => modelData_decomposition_spans X n
+
+/-- **The realization type is inhabited.**  So `ClayHodge` does not quantify over an empty type, and
+the "no realizations at all" route to vacuity is closed. -/
+theorem realization_type_inhabited : Nonempty HodgeTheoryRealization.{0, 0, 0} :=
+  ⟨modelRealization⟩
+
 end Tests.Hodge.ProperModel
