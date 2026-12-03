@@ -19,3 +19,9 @@ jobs:
 
       - name: Verify the local copies of the Clay PDFs
         run: python3 scripts/clay_refs.py verify
+
+      # The Hodge evidence section quotes measurements (job counts, module counts, theorem
+      # counts, sorry counts). Those drifted twice during development, so they are checked
+      # against the tree instead of trusted as prose. No Lean required: it reads files.
+      - name: Verify the numbers Hodge documentation claims about this tree
+        run: python3 scripts/hodge_state_audit.py
