@@ -7,6 +7,7 @@ public import Vendored.Hodge.ConiveauMono
 public import Vendored.Hodge.ConiveauTextbook
 public import Vendored.Hodge.OrdinaryForms
 public import Vendored.Hodge.CycleClassPinned
+public import Vendored.Hodge.ConiveauLattice
 
 /-!
 # The faithful Hodge statement, in the repository's namespace
@@ -156,5 +157,16 @@ theorem clayHodgeFaithful_cycleNotPinned {N d : Nat} (X : SmoothProjectiveVariet
       (0 : BettiQ X.topCat ((2 * p : Nat) : Int)) ∈
         LinearMap.ker (bettiQRestrict X.topCat (X.complOpen Z hZ) ((2 * p : Nat) : Int)) := 
   zero_satisfies_class_properties (X := X) p Z hZ
+
+/-! ### The coniveau family is closed under joins -/
+
+/-- **The Hodge-coniveau classes form a family closed under joins**, which is what makes
+Grothendieck's coniveau filtration definable.  Without it, "Hodge coniveau >= c" would only be a
+property of individual subspaces and the filtration could not be built. -/
+theorem clayHodgeFaithful_coniveau_sup {N d : Nat} (X : SmoothProjectiveVariety N d) {k c : Nat}
+    {H1 H2 : Submodule Rat (BettiQ X.topCat k)}
+    (h1 : HasHodgeConiveau X k c H1) (h2 : HasHodgeConiveau X k c H2) :
+    HasHodgeConiveau X k c (H1 ⊔ H2) := 
+  hasHodgeConiveau_sup X h1 h2
 
 end Problems.Hodge
