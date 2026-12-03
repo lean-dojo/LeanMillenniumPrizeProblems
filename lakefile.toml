@@ -22,3 +22,11 @@ name = "Problems"
 [[lean_lib]]
 name = "Tests"
 globs = ["Tests.+"]
+
+[[lean_lib]]
+name = "Vendored"
+globs = ["Vendored.+"]
+
+[[lean_lib]]
+name = "HodgeStatement"
+globs = ["HodgeStatement.+"]
