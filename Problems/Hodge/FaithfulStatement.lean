@@ -4,6 +4,7 @@ public import Vendored.Hodge.Statement
 public import Vendored.Hodge.SanityChecks
 public import Vendored.Hodge.ConiveauTrivial
 public import Vendored.Hodge.ConiveauMono
+public import Vendored.Hodge.ConiveauTextbook
 
 /-!
 # The faithful Hodge statement, in the repository's namespace
@@ -107,8 +108,13 @@ theorem clayHodgeFaithful_geometric_antitone {N d : Nat} (X : SmoothProjectiveVa
     (h : HasGeometricConiveau X k c H) : HasGeometricConiveau X k c' H := 
   hasGeometricConiveau_antitone X hcc h
 
-/-- The obligation blocking the textbook reading at `(2p, p)`, as a first-class Prop. -/
-def clayHodgeFaithful_component_obligation : Prop := 
-  hodgeConiveau_to_component_obligation
+/-- **The hypothesis at `(2p, p)` in textbook form.**  `HasHodgeConiveau` is not merely a formal
+device: at degree `2p` and coniveau `p` it is equivalent to `complexify H ≤ H^{p,p}`, which is the
+textbook condition on a rational Hodge class.  Both directions are proved, so the ported generalized
+statement's hypothesis really is the classical one. -/
+theorem clayHodgeFaithful_component_iff {N d : Nat} (X : SmoothProjectiveVariety N d) (p : Nat)
+    (H : Submodule Rat (BettiQ X.topCat ((2 * p : Nat) : Int))) :
+    HasHodgeConiveau X (2 * p) p H ↔ complexify H <= hodgeComponent X (2 * p) p p := 
+  hasHodgeConiveau_two_mul_iff X p H
 
 end Problems.Hodge
