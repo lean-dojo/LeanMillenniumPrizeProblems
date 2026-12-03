@@ -2,6 +2,7 @@ module
 
 public import Vendored.Hodge.Statement
 public import Vendored.Hodge.SanityChecks
+public import Vendored.Hodge.ConiveauTrivial
 
 /-!
 # The faithful Hodge statement, in the repository's namespace
@@ -67,5 +68,30 @@ theorem clayHodgeFaithful_filtration_zero {N d : ℕ} (X : SmoothProjectiveVarie
 topology, so the variety hierarchy is inhabited at `N = d = 0`. -/
 theorem clayHodgeFaithful_cp0_dim : zariskiDim (Set.univ : Set (CP 0)) = 0 :=
   zariskiDim_cp0
+
+/-- The hypothesis of the conjecture is inhabited: the zero subspace has Hodge coniveau `≥ c` for
+every `c`, with no geometric input. -/
+theorem clayHodgeFaithful_hypothesis_inhabited {N d : ℕ} (X : SmoothProjectiveVariety N d) (k c : ℕ) :
+    HasHodgeConiveau X k c (⊥ : Submodule ℚ (BettiQ X.topCat k)) :=
+  hasHodgeConiveau_zero X k c
+
+/-- Beyond the cohomological degree the Hodge-coniveau condition is an equality, not a tautology. -/
+theorem clayHodgeFaithful_coniveau_is_equation {N d : ℕ} (X : SmoothProjectiveVariety N d) {k c : ℕ}
+    (hc : k < c) (H : Submodule ℚ (BettiQ X.topCat k)) :
+    HasHodgeConiveau X k c H ↔ complexify H = ⊥ :=
+  hasHodgeConiveau_eq_bot_of_lt X hc H
+
+/-- What the coniveau-zero case still needs, recorded as a first-class open obligation rather than
+assumed: the restriction out of the empty open is the zero map. -/
+def clayHodgeFaithful_empty_complement_obligation : Prop :=
+  empty_complement_restriction_is_zero
+
+/-- Coniveau zero follows from purity and that obligation. -/
+theorem clayHodgeFaithful_zero_of_dim_le :
+    ∀ {N d : ℕ} (X : SmoothProjectiveVariety N d), zariskiDim X.carrier ≤ (d : WithBot ℕ∞) →
+      clayHodgeFaithful_empty_complement_obligation →
+      ∀ (k : ℕ) (H : Submodule ℚ (BettiQ X.topCat k)),
+        HasHodgeConiveau X k 0 H → HasGeometricConiveau X k 0 H :=
+  generalizedHodgeConjecture_zero_of_dim_le
 
 end Problems.Hodge
