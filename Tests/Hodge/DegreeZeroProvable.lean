@@ -45,8 +45,17 @@ theorem cycleSpan_degree_zero (R : HodgeTheoryRealization.{u1, u2, u3}) (hR : R.
             (R.assignment.data X).cycle_class_combination 0 coefficients = x :=
   fun X x hx => clayStatement_degree_zero R hR X x hx
 
-/-- **Every canonical realization satisfies the Clay containment at degree zero.**  This is the
-`p = 0` slice of the target, proved rather than assumed. -/
+/-- **Every canonical realization satisfies the Clay containment at degree zero -- BY ANCHOR.**
+
+Careful reading: this is `rw [hR.degree_zero_cycles_span X]; exact le_top`.  The anchor
+`degree_zero_cycles_span` states `algebraic_cohomology 0 = ⊤`, which is *stronger* than the
+`p = 0` containment and makes it trivial.  So this theorem instantiates a hypothesis; it does not
+prove the degree-zero case from geometry, and it is not progress toward `ClayHodge`.
+
+It is still worth keeping, for two reasons: it pinpoints exactly what a faithful degree-zero anchor
+must supply, and `AnchorConsistency` uses it to show the two degree-zero anchors are jointly
+consistent rather than contradictory.  Whether `algebraic_cohomology 0 = ⊤` follows from the
+geometry is a separate, unformalized question. -/
 theorem canonical_hodgeConjecture_degree_zero (R : HodgeTheoryRealization.{u1, u2, u3})
     (hR : R.IsCanonical) (X : SmoothProjectiveVariety ℂ) :
     (R.assignment.data X).hodge_class 0 ≤ (R.assignment.data X).algebraic_cohomology 0 := by
