@@ -107,6 +107,24 @@ properties.
   anchored statement contradicts geometry rather than merely overstating the conjecture.  Such a class
   can only live in degree `≥ 1` (`transcendental_degree_pos`), matching the reduction to positive
   degrees.
+  **What a repair has to look like.**  Two rounds of negative results narrow the shape sharply.
+  `InflationInvariance.lean` proves a meta-theorem: any anchor satisfied by every inflated package
+  cannot repair the interface, so the anchor must fail on at least one inflation. And
+  `PropernessNotEnough.lean` proves that an *existence*-style numerical anchor ("some positive degree
+  is proper") does not suffice either -- `mixedData` satisfies it in degree 1 while being full in
+  degree 2, and the conjecture fails there (`mixedData_not_hodgeConjecture`, with an explicit witness
+  vector). `Tests/Hodge/DimensionAnchor.lean` states the positive shape that remains:
+
+      NumProper d p  :=  dim H^{p,p} < dim H^{2p}
+
+  a **numerical**, **per-degree**, **universal** bound (`h^{p,p} < b_{2p}` in geometric terms).
+  `dimension_anchor_blocks_inflation` shows it fails at every inflation (so it can separate the
+  over-strength packages); `mixedData_numProper_one` and `mixedData_not_numProper_two` show the
+  quantifier is the operative part; `dimension_anchor_admits_ordinary_packages` shows it is
+  satisfiable, so it is a repair rather than a contradiction. All three properties are needed: a
+  structural anchor fails the first, an existence-style one fails the second, and dropping
+  satisfiability would fail the third.
+
   **Open gap (inhabitance).** `ClayHodge` quantifies over `IsCanonical` realizations; an empty class
   would make it vacuously true again. `Tests/Hodge/VacuityAudit.lean` proves the conditional
   (`clay_hodge_vacuous_of_no_canonical`) and `Tests/Hodge/VacuityObstruction.lean` proves a canonical
