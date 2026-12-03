@@ -8,6 +8,8 @@ public import Vendored.Hodge.ConiveauTextbook
 public import Vendored.Hodge.OrdinaryForms
 public import Vendored.Hodge.CycleClassPinned
 public import Vendored.Hodge.ConiveauLattice
+public import Vendored.Hodge.HodgeComponentBasic
+public import Vendored.Hodge.ConiveauAsymmetry
 
 /-!
 # The faithful Hodge statement, in the repository's namespace
@@ -168,5 +170,34 @@ theorem clayHodgeFaithful_coniveau_sup {N d : Nat} (X : SmoothProjectiveVariety 
     (h1 : HasHodgeConiveau X k c H1) (h2 : HasHodgeConiveau X k c H2) :
     HasHodgeConiveau X k c (H1 ⊔ H2) := 
   hasHodgeConiveau_sup X h1 h2
+
+/-! ### Hodge components and the maximal-coniveau case -/
+
+/-- `H^{p,q} <= F^p`, the first half of the definition of a Hodge component. -/
+theorem clayHodgeFaithful_component_le_filtration {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (k p q : Nat) : hodgeComponent X k p q <= hodgeFiltration X k p := 
+  hodgeComponent_le_filtration X k p q
+
+/-- `H^{p,q} <= conj F^q`, the second half. -/
+theorem clayHodgeFaithful_component_le_conj {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (k p q : Nat) : hodgeComponent X k p q <= conjSubmodule (hodgeFiltration X k q) := 
+  hodgeComponent_le_conj_filtration X k p q
+
+/-- **Maximal coniveau means pure of type `(k,0)`**: at `c = k` the hypothesis forces
+`complexify H <= H^{k,0}`.  The extreme counterpart of the `(2p,p)` bridge. -/
+theorem clayHodgeFaithful_max_coniveau_pure {N d : Nat} (X : SmoothProjectiveVariety N d) (k : Nat)
+    (H : Submodule Rat (BettiQ X.topCat k)) (h : HasHodgeConiveau X k k H) :
+    complexify H <= hodgeComponent X k k 0 := 
+  hasHodgeConiveau_max_degree X k H h
+
+/-! ### The geometric side is downward closed -/
+
+/-- **Geometric coniveau passes to subspaces**: smaller rational subspace, same witness `Z`.
+This is the structural asymmetry with the Hodge side, which is closed under JOINs
+(`clayHodgeFaithful_coniveau_sup`) rather than under inclusions. -/
+theorem clayHodgeFaithful_geometric_of_le {N d : Nat} (X : SmoothProjectiveVariety N d) {k c : Nat}
+    {H H' : Submodule Rat (BettiQ X.topCat k)} (hle : H' <= H)
+    (h : HasGeometricConiveau X k c H) : HasGeometricConiveau X k c H' := 
+  hasGeometricConiveau_of_le X hle h
 
 end Problems.Hodge
