@@ -161,8 +161,20 @@ def main():
         failures.append('hodge_conjecture status is %s, FINAL_STATE claims open_problem'
                         % actual_status)
 
-    if 'Scope note: which half of this PR' not in final_state:
-        failures.append('FINAL_STATE missing the scope note separating upstream repair from this PR')
+    # The scope note is what stops this PR from either over- or under-claiming relative to the
+    # upstream baseline, and I got its content wrong once. It is checked for its two load-bearing
+    # statements, not merely for its heading, so a rewrite that drops the reasoning is caught too.
+    scope_anchors = (
+        'Scope note: which part of this PR',
+        'base.sha',
+        'statement_incomplete -> open_problem',
+    )
+    missing_scope = [a for a in scope_anchors if a not in final_state]
+    print('%-46s %-16s %s' % ('scope note anchors present', 'claimed=3',
+        'actual=%d %s' % (len(scope_anchors) - len(missing_scope),
+                          'ok' if not missing_scope else 'MISMATCH')))
+    if missing_scope:
+        failures.append('scope note missing anchor(s): %s' % ', '.join(missing_scope))
 
     if failures:
         print()
