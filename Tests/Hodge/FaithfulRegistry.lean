@@ -128,4 +128,21 @@ theorem faithful_zero_is_conditional :
           HodgeStatement.HasGeometricConiveau X k 0 H) := 
   fun hE => fun {N d} X hX k H hh => Problems.Hodge.clayHodgeFaithful_zero_of_dim_le X hX hE k H hh
 
+/-! ### Monotonicity, consumed from an importing module -/
+
+theorem faithful_coniveau_antitone {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    {k c c' : Nat} (hcc : c' <= c) {H : Submodule Rat (HodgeStatement.BettiQ X.topCat k)}
+    (h : HodgeStatement.HasHodgeConiveau X k c H) : HodgeStatement.HasHodgeConiveau X k c' H := 
+  Problems.Hodge.clayHodgeFaithful_coniveau_antitone X hcc h
+
+theorem faithful_geometric_antitone {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    {k c c' : Nat} (hcc : c' <= c) {H : Submodule Rat (HodgeStatement.BettiQ X.topCat k)}
+    (h : HodgeStatement.HasGeometricConiveau X k c H) : HodgeStatement.HasGeometricConiveau X k c' H := 
+  Problems.Hodge.clayHodgeFaithful_geometric_antitone X hcc h
+
+/-- The open obligation is visible from the entry point and is *not* proved. -/
+theorem faithful_component_obligation_is_open :
+    Problems.Hodge.clayHodgeFaithful_component_obligation =
+      HodgeStatement.hodgeConiveau_to_component_obligation := rfl
+
 end Tests.Hodge.FaithfulRegistry
