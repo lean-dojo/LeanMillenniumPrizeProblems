@@ -6,6 +6,7 @@ public import Vendored.Hodge.ConiveauTrivial
 public import Vendored.Hodge.ConiveauMono
 public import Vendored.Hodge.ConiveauTextbook
 public import Vendored.Hodge.OrdinaryForms
+public import Vendored.Hodge.CycleClassPinned
 
 /-!
 # The faithful Hodge statement, in the repository's namespace
@@ -129,5 +130,31 @@ formalization, not an assumption about the conjecture. -/
 theorem clayHodgeFaithful_forms_agree :
     clayHodgeFaithful ↔ clayHodgeFaithful_coniveauForm := 
   ordinaryHodgeConjecture_iff_coniveauForm
+
+/-! ### Cycle classes: the easy direction, proved -/
+
+/-- A cycle-class map, pinned to the properties the conjecture's statements need. -/
+def clayHodgeFaithful_cycleDatum {N d : Nat} (X : SmoothProjectiveVariety N d) : Type 1 :=
+  CycleClassDatum X
+
+/-- **The easy direction of the Hodge conjecture, proved for every cycle class**: a class that comes
+from a codimension-`p` algebraic cycle satisfies both the hypothesis and the conclusion.  This needs
+no conjecture -- it follows from the two defining properties of a cycle-class map. -/
+theorem clayHodgeFaithful_easyDirection {N d : Nat} (X : SmoothProjectiveVariety N d) (p : Nat)
+    (D : CycleClassDatum X) (Z : D.Cycle p) :
+    HasHodgeConiveau X (2 * p) p (Submodule.span Rat {D.cl p Z}) ∧
+      HasGeometricConiveau X (2 * p) p (Submodule.span Rat {D.cl p Z}) := 
+  hodgeConjecture_holds_for_cycleClasses D p Z
+
+/-- The two class properties do **not** determine the map: the zero class satisfies both.  Machine-
+checked so that no future claim of "pinned cycle class" can be made on the strength of these two
+properties alone. -/
+theorem clayHodgeFaithful_cycleNotPinned {N d : Nat} (X : SmoothProjectiveVariety N d) (p : Nat)
+    (Z : Set (CP N)) (hZ : @IsClosed (CP N) (zariskiTopology N) Z) :
+    (bettiToComplex X.topCat ((2 * p : Nat) : Int) (0 : BettiQ X.topCat ((2 * p : Nat) : Int)) ∈
+        hodgeComponent X (2 * p) p p) ∧
+      (0 : BettiQ X.topCat ((2 * p : Nat) : Int)) ∈
+        LinearMap.ker (bettiQRestrict X.topCat (X.complOpen Z hZ) ((2 * p : Nat) : Int)) := 
+  zero_satisfies_class_properties (X := X) p Z hZ
 
 end Problems.Hodge
