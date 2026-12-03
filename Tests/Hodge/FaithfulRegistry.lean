@@ -351,4 +351,20 @@ theorem faithful_admissible_smul {N d : Nat} (X : HodgeStatement.SmoothProjectiv
       (fun p Z => q • cl p Z) := 
   Problems.Hodge.clayHodgeFaithful_admissible_smul X Cycle support hclosed q cl h
 
+/-! ### A vanishing complexification buys every coniveau -/
+
+theorem faithful_coniveau_of_complexify_bot {N d : Nat}
+    (X : HodgeStatement.SmoothProjectiveVariety N d) {k : Nat}
+    {H : Submodule Rat (HodgeStatement.BettiQ X.topCat k)}
+    (hbot : HodgeStatement.complexify H = ⊥) (c : Nat) :
+    HodgeStatement.HasHodgeConiveau X k c H := 
+  Problems.Hodge.clayHodgeFaithful_coniveau_of_complexify_bot X hbot c
+
+theorem faithful_complexify_ne_bot_of_not {N d : Nat}
+    (X : HodgeStatement.SmoothProjectiveVariety N d) {k c : Nat}
+    {H : Submodule Rat (HodgeStatement.BettiQ X.topCat k)}
+    (h : ¬ HodgeStatement.HasHodgeConiveau X k c H) :
+    HodgeStatement.complexify H ≠ ⊥ := 
+  Problems.Hodge.clayHodgeFaithful_complexify_ne_bot_of_not X h
+
 end Tests.Hodge.FaithfulRegistry
