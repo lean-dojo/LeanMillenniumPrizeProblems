@@ -97,7 +97,7 @@ vacuously true.
 | obligation | what it would need |
 | :-- | :-- |
 | `bettiQ_nontrivial_obligation` | a nonzero cohomology class for some concrete `X` |
-| `bettiToComplex_injective_obligation` | injectivity of `H^k(X,ℚ) → H^k(X,ℂ)`; a splitting needs a ring hom `ℂ → ℚ`, and none exists |
+| ~~`bettiToComplex_injective_obligation`~~ | **CLOSED.** injectivity of `H^k(X,ℚ) → H^k(X,ℂ)`; the earlier note claimed a splitting needs a ring hom `ℂ → ℚ`, which was wrong -- a `ℚ`-*linear* left inverse suffices and exists (`bettiToComplex_injective`) |
 | `restriction_from_empty_is_zero_obligation` | `freeZ X ⊥` a zero object: needs the sheafification limit over the empty cover |
 | `hodgeConiveau_to_component_obligation` | superseded — this one was CLOSED by `hasHodgeConiveau_two_mul_iff` |
 | the geometric Gysin class | cup-product pairing, proper pushforward, cycle-class construction on Betti cohomology |
@@ -116,9 +116,13 @@ vacuously true.
    vacuously *true* — the conclusion still needs a closed `Z` of codimension `p` — but its non-vacuity
    rests on `BettiQ` being nontrivial, which no theorem here establishes.
 
-3. **Several theorems are conditional on standard-but-absent mathematics.**  `hodgeComponent_eq_bot_of_gt`
-   needs the holomorphic Poincaré lemma; the `k < c` case needs injectivity of `bettiToComplex`.  Both
-   conditions appear in the signatures rather than being assumed silently.
+3. **One theorem is still conditional on standard-but-absent mathematics.**  `hodgeComponent_eq_bot_of_gt`
+   needs the holomorphic Poincaré lemma.  The condition appears in the signature rather than being
+   assumed silently.  The `k < c` case, previously conditional on injectivity of `bettiToComplex`, no
+   longer is: that injectivity is now proved, so `generalizedHodgeConjecture_of_lt_unconditional` has
+   no hypothesis left.  The claim in an earlier version of this file that a splitting would need a
+   ring homomorphism `ℂ → ℚ` was **wrong** and is corrected here; `hodge-computer/statement` PR #1
+   supplied the right argument.
 
 ## Honest summary
 
