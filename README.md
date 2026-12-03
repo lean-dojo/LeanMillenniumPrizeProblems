@@ -64,10 +64,10 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`; check with `#print
   `Problems.Hodge.clayHodgeFaithful` (`Problems/Hodge/FaithfulStatement.lean`) is the
   **construction-based** statement: derived-sheaf cohomology of the constant sheaf `ℚ_{X^an}`,
   Hodge components `F^p ∩ conj F^q` for the filtration built from the holomorphic de Rham complex,
-  varieties as closed subvarieties of `ℂℙ^N`, and algebraicity by Grothendieck's excision condition
-  with **no** cycle-class map.  It has no free data.  It is ported from the Apache-2.0 formalization
-  `hodge-computer/statement` (commit `f65f5af`) and re-based onto this repository's Mathlib
-  `v4.31.0` in nine modules under `Vendored/`, all of which build with zero errors and zero `sorry`.
+  varieties as closed subvarieties of `ℂℙ^N`, and algebraicity by Grothendieck's excision condition.
+  It is ported from the Apache-2.0 formalization `hodge-computer/statement` (commit `f65f5af`) and
+  re-based onto this repository's Mathlib `v4.31.0` in seventeen modules under `Vendored/`, all of which
+  build with zero errors and zero `sorry`.
 
   The classical statement is derived inside Lean from Grothendieck's generalized one
   (`Problems.Hodge.clayHodgeFaithful_of_grothendieck`), and non-vacuity is machine-checked
@@ -76,6 +76,39 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`; check with `#print
   `Tests/Hodge/FaithfulRegistry.lean` pins that separation so a future edit cannot merge them
   silently, and `Tests/Hodge/FaithfulRegistryNegControl.lean` shows the separation check is
   refutable in form rather than a restatement.
+
+  ### What is proved about the faithful statement
+
+  Beyond its being well-formed, four structural facts are machine-checked (all with standard axioms
+  only, no `sorryAx`):
+
+  - `hasHodgeConiveau_two_mul_iff`: at `(k, c) = (2p, p)` the hypothesis is **equivalent** to
+    `complexify H ≤ H^{p,p}`, the textbook condition on a rational Hodge class.  Both directions.
+  - `ordinaryHodgeConjecture_iff_coniveauForm`: the ordinary conjecture with the textbook hypothesis
+    and the one with the coniveau hypothesis are equivalent, so the wording does not depend on which
+    description of a Hodge class is used.
+  - `hasHodgeConiveau_antitone`, `hasHodgeConiveau_sup`, `hasGeometricConiveau_of_le`,
+    `hasHodgeConiveau_max_degree`: the Hodge side is antitone in `c`, closed under joins, and at
+    maximal coniveau forces purity; the geometric side is downward closed in the subspace.  These are
+    what make a coniveau filtration definable at all.
+  - `hodgeConjecture_holds_for_cycleClasses`: **the easy direction of the Hodge conjecture, proved.**
+    For a codimension-`p` cycle whose class satisfies the two defining properties of a cycle class
+    (it lies in `H^{p,p}`, and restricts to zero away from its support), both the hypothesis and the
+    conclusion of the generalized conjecture hold, with the cycle's own support as witness.  This is
+    verified, not assumed, on algebraic classes.
+
+  What is **not** established, stated as machine-checked fact rather than prose:
+
+  - The cycle-class map is pinned only as far as the conjecture's statements need.  It is **not**
+    pinned geometrically, and that is `zero_satisfies_class_properties`: the zero class satisfies both
+    properties, so nothing on their strength can claim the map is determined.  A Gysin class would
+    need a cup-product pairing, proper pushforward and a cycle-class construction on Betti
+    cohomology, none of which this repository has.
+  - The `k < c` case of the generalized conjecture is closed **conditionally** on
+    `bettiToComplex_injective_obligation`.  Injectivity of `H^k(X, ℚ) → H^k(X, ℂ)` is
+    true in mathematics (ℂ is flat over ℚ) but not available here, and cannot be derived:
+    `complexify H = span_ℂ (range of bettiToComplex)`, so it vanishing only forces every `bettiToComplex x`
+    to vanish, not `x`.  A splitting would need a ring homomorphism ℂ → ℚ, and there is none.
 
   Neither statement is proved.
 
