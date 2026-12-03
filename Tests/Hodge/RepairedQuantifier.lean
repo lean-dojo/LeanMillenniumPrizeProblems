@@ -16,7 +16,7 @@ The pattern is the one `InflationInvariance.lean` established: a repair is a **c
 anchor must do).
 
 * `repaired_is_canonical` -- the repaired class is a sub-class of canonical realizations.
-* `not_repaired_all_inflations` -- no inflation of any realization is repaired, in any degree.
+* `not_repaired_all_inflations` -- no inflation of any realization is repaired.
 * `inflation_escape_blocked` -- the exact step `ClayOverstrength` used is no longer available.
 -/
 
@@ -25,11 +25,16 @@ open MillenniumHodge VarietyDefinition
 namespace Tests.Hodge.RepairedQuantifier
 
 /-- **The repaired class of realizations.**  Canonical, plus the rational-side per-degree bound in
-every variety and every degree.  A conjunction on the existing class: it restricts, it does not
-redefine. -/
+every variety and every **positive** degree.
+
+Degree zero is deliberately exempt: a faithful Hodge decomposition has `H^{0,0} = H^0`, the whole
+degree-zero group, so the strict inequality cannot hold there.  `RepairDegreeZeroFix.lean` proves that
+demanding it at `p = 0` makes the class empty -- the exemption is forced, not a convenience.
+
+A conjunction on the existing class: it restricts, it does not redefine. -/
 def IsRepaired (R : HodgeTheoryRealization.{0, 0, 0}) : Prop :=
   R.IsCanonical ∧ ∀ (X : SmoothProjectiveVariety ℂ) (p : ℕ),
-    Tests.Hodge.DimensionAnchor.RatProper (R.assignment.data X) p
+    p ≠ 0 → Tests.Hodge.DimensionAnchor.RatProper (R.assignment.data X) p
 
 /-- The repaired class sits inside the canonical one, so earlier results stay valid under the repair. -/
 theorem repaired_is_canonical (R : HodgeTheoryRealization.{0, 0, 0})
@@ -49,7 +54,7 @@ theorem not_repaired_all_inflations (R : HodgeTheoryRealization.{0, 0, 0}) :
     ¬ IsRepaired (Tests.Hodge.ClayOverstrength.inflateRealization R) := by
   intro h
   exact Tests.Hodge.DimensionAnchor.ratAnchor_blocks_inflation
-    (R.assignment.data (Tests.Hodge.StatementIsVacuous.specVariety)) 0 (h.2 _ 0)
+    (R.assignment.data (Tests.Hodge.StatementIsVacuous.specVariety)) 1 (h.2 _ 1 (by decide))
 
 /-! ### The repaired quantified statement -/
 
