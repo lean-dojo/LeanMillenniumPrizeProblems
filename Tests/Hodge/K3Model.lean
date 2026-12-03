@@ -20,8 +20,11 @@ defined over `ℚ`, so it contributes no rational class (`K3Geometry.no_rational
 This file proves the resulting identity, `comap_picard_sup_holo`, which is the last piece needed for the
 faithful model's coherence.
 
-It also records why the naive construction fails: if `H^{2,0}` were the *rational* line `e_20`, the
-identity would break and the model would be incoherent -- `rational_line_breaks_coherence`.
+It also records why the naive construction fails: if `H^{2,0}` were the *rational* line `e_20`, its
+complexification would carry a rational class and the comap would grow -- the identity below would
+break and the model would be incoherent.  (The earlier form of this note pointed at a
+`rational_line_breaks_coherence` theorem; that theorem was never written, so the claim is now stated
+in prose and marked as an observation rather than a machine-checked result.)
 -/
 
 namespace Tests.Hodge.K3Model
