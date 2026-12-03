@@ -140,9 +140,22 @@ theorem faithful_geometric_antitone {N d : Nat} (X : HodgeStatement.SmoothProjec
     (h : HodgeStatement.HasGeometricConiveau X k c H) : HodgeStatement.HasGeometricConiveau X k c' H := 
   Problems.Hodge.clayHodgeFaithful_geometric_antitone X hcc h
 
-/-- The open obligation is visible from the entry point and is *not* proved. -/
-theorem faithful_component_obligation_is_open :
-    Problems.Hodge.clayHodgeFaithful_component_obligation =
-      HodgeStatement.hodgeConiveau_to_component_obligation := rfl
+/-- **The ported hypothesis is the textbook one** at `(2p, p)`, both directions, consumed from an
+importing module: `complexify H <= H^{p,p}` if and only if `H` has Hodge coniveau `>= p`.  This is
+what makes the connection to the Clay wording non-vacuous, and it is asserted as an iff rather than one
+implication so it cannot be satisfied by a weaker reading. -/
+theorem faithful_component_iff {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d) (p : Nat)
+    (H : Submodule Rat (HodgeStatement.BettiQ X.topCat ((2 * p : Nat) : Int))) :
+    HodgeStatement.HasHodgeConiveau X (2 * p) p H ↔
+      HodgeStatement.complexify H <= HodgeStatement.hodgeComponent X (2 * p) p p := 
+  Problems.Hodge.clayHodgeFaithful_component_iff X p H
+
+/-- The forward direction alone, so a caller that only needs `Hodge coniveau => component` does not
+have to unpack the iff. -/
+theorem faithful_component_of_coniveau {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    (p : Nat) (H : Submodule Rat (HodgeStatement.BettiQ X.topCat ((2 * p : Nat) : Int)))
+    (h : HodgeStatement.HasHodgeConiveau X (2 * p) p H) :
+    HodgeStatement.complexify H <= HodgeStatement.hodgeComponent X (2 * p) p p := 
+  (Problems.Hodge.clayHodgeFaithful_component_iff X p H).1 h
 
 end Tests.Hodge.FaithfulRegistry
