@@ -1,9 +1,11 @@
+module
+
 /-
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
 -/
-import Mathlib.Algebra.Homology.Embedding.StupidTrunc
+public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 
 /-!
 # The stupid truncation: inclusion and projection (back-port to Mathlib v4.31.0)
@@ -19,6 +21,8 @@ in v4.31 `HomologicalComplex.stupidTrunc`, `HomologicalComplex.restriction` and
 `HomologicalComplex.extend` are not yet `@[implicit_reducible]` (that attribute was only added
 in v4.36).
 -/
+
+@[expose] public section
 
 open CategoryTheory Category Limits ZeroObject
 
@@ -257,7 +261,7 @@ variable (e : Embedding c c') (C : Type*) [Category* C] [HasZeroMorphisms C] [Ha
 transformation `K.ιStupidTrunc e : K.stupidTrunc e ⟶ K` for all `K : HomologicalComplex C c'`. -/
 @[simps]
 noncomputable def ιStupidTruncNatTrans [e.IsTruncGE] :
-    e.stupidTruncFunctor C ⟶ Functor.id _ where
+    e.stupidTruncFunctor C ⟶ 𝟭 _ where
   app K := K.ιStupidTrunc e
   naturality {X Y} f := HomologicalComplex.ιStupidTrunc_naturality (K := X) (L := Y) (φ := f) e
 
@@ -265,7 +269,7 @@ noncomputable def ιStupidTruncNatTrans [e.IsTruncGE] :
 transformation `K.πStupidTrunc e : K ⟶ K.stupidTrunc e` for all `K : HomologicalComplex C c'`. -/
 @[simps]
 noncomputable def πStupidTruncNatTrans [e.IsTruncLE] :
-    Functor.id _ ⟶ e.stupidTruncFunctor C where
+    𝟭 _ ⟶ e.stupidTruncFunctor C where
   app K := K.πStupidTrunc e
   naturality {X Y} f := (HomologicalComplex.πStupidTrunc_naturality (K := X) (L := Y) (φ := f) e).symm
 
