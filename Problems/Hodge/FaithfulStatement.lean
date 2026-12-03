@@ -10,6 +10,7 @@ public import Vendored.Hodge.CycleClassPinned
 public import Vendored.Hodge.ConiveauLattice
 public import Vendored.Hodge.HodgeComponentBasic
 public import Vendored.Hodge.ConiveauAsymmetry
+public import Vendored.Hodge.VacuityAudit
 
 /-!
 # The faithful Hodge statement, in the repository's namespace
@@ -231,5 +232,20 @@ theorem clayHodgeFaithful_of_lt {N d : Nat} (X : SmoothProjectiveVariety N d) {k
 not available in this port.  Exposed so its absence is visible rather than assumed. -/
 def clayHodgeFaithful_injectivity_obligation : Prop := 
   bettiToComplex_injective_obligation
+
+/-- **The hypothesis is automatically satisfied when the cohomology of that degree is trivial.**
+This is a vacuity audit, not a proof: it shows where the statement's content comes from, and that
+it is not self-guaranteeing. -/
+theorem clayHodgeFaithful_hypothesis_vacuous_of_subsingleton {N d p : Nat}
+    (X : SmoothProjectiveVariety N d) [Subsingleton (BettiQ X.topCat ((2 * p : Nat) : Int))] :
+    forall (a : BettiQ X.topCat ((2 * p : Nat) : Int)),
+      bettiToComplex X.topCat ((2 * p : Nat) : Int) a ∈ hodgeComponent X (2 * p) p p := 
+  ordinaryConjecture_hypothesis_trivial_of_subsingleton X
+
+/-- **The obligation this audit leaves open**: that some concrete variety has nontrivial rational
+cohomology.  Without it the hypothesis is vacuous for that variety, and this port cannot rule that out.
+Exposed as a first-class Prop so the gap is visible. -/
+def clayHodgeFaithful_bettiNontrivial_obligation : Prop := 
+  bettiQ_nontrivial_obligation
 
 end Problems.Hodge
