@@ -299,4 +299,21 @@ theorem faithful_geometric_inf {N d : Nat} (X : HodgeStatement.SmoothProjectiveV
     HodgeStatement.HasGeometricConiveau X k c (H ⊓ H') := 
   Problems.Hodge.clayHodgeFaithful_geometric_inf X h
 
+/-! ### Hodge components vanish outside the geometric range -/
+
+/-- The geometric boundary on the Hodge diamond: `H^{p,q} = bottom` for `p > d`. -/
+theorem faithful_component_bot_of_gt {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    (k : Nat) {p q : Nat} (hp : d < p) [QuasiIso (HodgeStatement.constToHolDeRham X)] :
+    HodgeStatement.hodgeComponent X k p q =
+      (⊥ : Submodule Complex (HodgeStatement.BettiC X.topCat (k : Int))) := 
+  Problems.Hodge.clayHodgeFaithful_component_bot_of_gt X k hp
+
+/-- The coniveau sup is effectively finite: summands vanish outside `k - d <= p <= d`. -/
+theorem faithful_summand_bot_of_out_of_range {N d : Nat}
+    (X : HodgeStatement.SmoothProjectiveVariety N d) (k : Nat)
+    (H : Submodule Rat (HodgeStatement.BettiQ X.topCat k)) (p : Fin (k + 1))
+    (hout : d < p.1 ∨ d < k - p.1) [QuasiIso (HodgeStatement.constToHolDeRham X)] :
+    HodgeStatement.complexify H ⊓ HodgeStatement.hodgeComponent X k p.1 (k - p.1) = ⊥ := 
+  Problems.Hodge.clayHodgeFaithful_summand_bot_of_out_of_range X k H p hout
+
 end Tests.Hodge.FaithfulRegistry
