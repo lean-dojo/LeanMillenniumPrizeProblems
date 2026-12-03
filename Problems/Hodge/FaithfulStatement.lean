@@ -19,6 +19,7 @@ public import Vendored.Hodge.ConiveauMeet
 public import Vendored.Hodge.HodgeComponentVanishing
 public import Vendored.Hodge.ConiveauUnconditional
 public import Vendored.Hodge.OrdinarySingleClass
+public import Vendored.Hodge.DomainInhabited
 
 /-!
 # The faithful Hodge statement, in the repository's namespace
@@ -407,5 +408,11 @@ theorem clayHodgeFaithful_single_class_vacuous {N d p : Nat} (X : SmoothProjecti
 theorem clayHodgeFaithful_coniveau_bridge_holds :
     hodgeConiveau_to_component_obligation := 
   hodgeConiveau_to_component_obligation_holds
+
+/-- **The statement's domain is inhabited**: `CP 0` is a genuine smooth projective variety, so both
+conjectures range over at least one object rather than quantifying over nothing.  This is the
+empty-domain question that PR #9's defect class consists of, answered for this statement. -/
+theorem clayHodgeFaithful_domain_inhabited : Nonempty (SmoothProjectiveVariety 0 0) := 
+  smoothProjectiveVariety_zero_zero_inhabited
 
 end Problems.Hodge
