@@ -82,11 +82,18 @@ properties.
   type-checks. The statement is still an axiomatic interface: a fully faithful version needs
   the analytic topology on `X(ℂ)`, singular cohomology with a defined Hodge decomposition, a defined
   cycle-class map, and the rational–complex comparison isomorphism, none of which exist in Mathlib.
-    **Proved fragment.**  Degree zero is not conjectural: a codimension-`0` closed subscheme of an
-  irreducible variety is the variety itself, so degree-zero cycles span `H^0(X,ℚ) ≌ ℚ`.
-  `IsCanonical` records this as `degree_zero_cycles_span`, and
-  `Tests/Hodge/DegreeZeroProvable.lean` proves it discharges the Clay containment at `p = 0` for
-  *every* canonical realization (`canonical_hodgeConjecture_degree_zero`).
+    **Degree zero: settled by ANCHOR, not by proof.**  Geometrically, a codimension-`0` closed
+  subscheme of an irreducible variety is the variety itself, so degree-zero cycles span
+  `H^0(X,ℚ) ≌ ℚ`.  That reasoning is *why the anchor is plausible*; it is not formalized.
+  `IsCanonical` records the conclusion as the field `degree_zero_cycles_span`, and that field
+  **is** the `p = 0` instance of the Clay containment (`algebraic_cohomology 0 = ⊤` makes
+  `hodge_class 0 ≤ algebraic_cohomology 0` hold trivially).  So
+  `Tests/Hodge/DegreeZeroProvable.lean` (`canonical_hodgeConjecture_degree_zero`) is
+  `rw [hR.degree_zero_cycles_span X]; exact le_top`: it discharges `p = 0` **by instantiating the
+  hypothesis**, and must not be counted as a proved fragment or as progress on `ClayHodge`.
+
+  (An earlier version of this paragraph called it a "Proved fragment" and said it was "proved rather
+  than assumed".  That was wrong and is corrected here.)
   `Tests/Hodge/AnchorConsistency.lean` shows the degree-zero anchors are jointly consistent:
   `degree_zero_anchors_force_nontrivial` proves the pair forces `H^0` to be nontrivial, while
   `zero_model_span_shape` shows the span anchor alone is vacuous on a trivial group.
