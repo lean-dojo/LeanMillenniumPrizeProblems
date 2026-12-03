@@ -27,6 +27,3 @@ globs = ["Tests.+"]
 name = "Vendored"
 globs = ["Vendored.+"]
 
-[[lean_lib]]
-name = "HodgeStatement"
-globs = ["HodgeStatement.+"]
