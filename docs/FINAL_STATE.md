@@ -6,11 +6,12 @@ by the command shown, in the state committed as the tip of `hodge-statement-repa
 ## Measurements
 
 ```
-lake +v4.31.0 build                    -> Build completed successfully (4539 jobs), exit 0
+lake +v4.31.0 build                    -> Build completed successfully (4542 jobs), exit 0
 grep -rn sorryAx Vendored/ Problems/Hodge/ Tests/Hodge/   -> 0
+grep -rn '^ *sorry$' Vendored/ Problems/Hodge/ Tests/Hodge/ -> 0  (code-level)
 grep -rn '^ *sorry'  Vendored/ Problems/Hodge/ Tests/Hodge/ -> 1  (docstring prose, see below)
-find Vendored -name '*.lean' | wc -l                      -> 24
-grep -c '^theorem ' Tests/Hodge/FaithfulRegistry.lean      -> 47
+find Vendored -name '*.lean' | wc -l                      -> 27   (5594 lines)
+grep -c '^theorem ' Tests/Hodge/FaithfulRegistry.lean      -> 52
 #eval all_problems.length                                 -> 8
 #eval hodge_conjecture.status                             -> open_problem
 #eval hodge_conjecture_faithful.status                    -> open_problem
@@ -83,18 +84,18 @@ Three ProofMesh tasks, all `compiler_checked=true`:
 | `hodge_complexify_sup` | `complexify (H₁ ⊔ H₂) = complexify H₁ ⊔ complexify H₂` | ok, 13875 ms / ok, 13547 ms |
 | `hodge_single_class_iff_v2` | `HasHodgeConiveau X (2p) p (ℚ·a) ↔ bettiToComplex a ∈ H^{p,p}` | ok, 15656 ms / ok, 15250 ms |
 
-The second is the statement that took seven failed local attempts (the `Submodule.coe_sup` SUM-vs-UNION
+The second (`hodge_complexify_sup`) is the statement that took seven failed local attempts (the `Submodule.coe_sup` SUM-vs-UNION
 trap), so the cluster is shown to accept a non-mechanical proof against the ported library.  A
 same-shape false statement was rejected by Lean.
 
 **Not claimed:** that any division of labour occurred.  One agent wrote the proofs; the cluster compiled
 them.  The value established is a second compiler.
 
-Two of the obligations below were closed after this file was first written: coefficient injectivity
+TWO of the obligations below were closed after this file was first written: coefficient injectivity
 (previously believed to need a ring homomorphism `ℂ → ℚ`, which was wrong -- a `ℚ`-linear left inverse
 suffices) and the `(2p,p)` bridge.  The corrected reasoning follows `hodge-computer/statement` PR #1.
 
-## The five gaps, each named as a first-class `Prop`
+## The gaps, each named as a first-class `Prop` (TWO of the five are now closed)
 
 None is a proof in disguise, and none is stated over a hypothetical object in a way that would make it
 vacuously true.
@@ -135,5 +136,5 @@ The statement is now mathematically faithful in the sense that its hypothesis is
 (both directions proved), its wording is independent of how a Hodge class is described, its instances
 form a nested join-closed family, the easy direction holds on algebraic classes, and its ported
 support matches the upstream baseline declaration-by-declaration.  It is **not** proved, its
-cycle-class map is not determined geometrically, and five concrete gaps are named with the
-infrastructure each would require.
+cycle-class map is not determined geometrically, and three concrete gaps remain open (two of the
+original five have since been closed), each named with the infrastructure it would require.
