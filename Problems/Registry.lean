@@ -3,6 +3,7 @@ import Problems.PVersusNP.Millennium
 import Problems.RiemannHypothesis.Millennium
 import Problems.NavierStokes.Millennium
 import Problems.Hodge.Millennium
+import Problems.Hodge.FaithfulStatement
 import Problems.BirchSwinnertonDyer.Millennium
 import Problems.YangMills.Millennium
 import Problems.YangMills.HamiltonianSpectrum
@@ -185,11 +186,31 @@ def poincare : ClayProblem where
     "MillenniumPoincare.ClayPoincareConjecture.Formulations.TrivialPi1"
   ]
 
+/-- The **faithful** Hodge statement, as a separate registry entry.
+
+This is the construction-based statement ported from the Apache-2.0 formalization
+`hodge-computer/statement` (commit `f65f5af`) and re-based onto this repository's Mathlib
+`v4.31.0` in `Problems/Hodge/FaithfulStatement.lean`.  It shares no free data with
+`hodge_conjecture`: Betti cohomology is derived-sheaf cohomology of the constant sheaf, Hodge
+components are `F^p` intersected with the conjugate of `F^q` for the filtration built from the
+holomorphic de Rham complex, and algebraicity is Grothendieck's excision condition rather than a
+cycle-class map. -/
+def hodge_conjecture_faithful : ClayProblem where
+  short_name := "Hodge (faithful)"
+  title := "Hodge Conjecture -- construction-based statement"
+  statement := Problems.Hodge.clayHodgeFaithful
+  statement_declaration := "Problems.Hodge.clayHodgeFaithful"
+  prize_theorem_declaration := none
+  status := ProblemStatus.open_problem
+  resolution_shape := ResolutionShape.prove
+  resolution_note := "The statement is open; this entry tracks the faithful formalization of it. Nothing in it is assumed: see Problems/Hodge/FaithfulStatement.lean. The classical statement is derived inside Lean from Grothendieck's generalized one (Problems.Hodge.clayHodgeFaithful_of_grothendieck). Non-vacuity is machine-checked: the Hodge filtration is decreasing and starts at the whole group (clayHodgeFaithful_filtration_antitone, clayHodgeFaithful_filtration_zero) and CP^0 is zero-dimensional (clayHodgeFaithful_cp0_dim), all with standard axioms only."
+  formalization_note := "All nine supporting modules build with zero errors and zero sorry on Mathlib v4.31.0 (Vendored/Hodge/{ProjectiveVariety,HolomorphicDeRham,BettiCohomology,Statement,SanityChecks}.lean plus four port patches). The earlier axiomatic entry hodge_conjecture remains registered because Tests/Hodge/*.lean still constrain it; the two are NOT linked, so a proof of one says nothing about the other."
+
 /-! ## Derived views and consistency checks -/
 
 /-- The seven Clay Millennium problem registry entries. -/
 def all_problems : List ClayProblem :=
-  [p_versus_np, riemann_hypothesis, navier_stokes, hodge_conjecture,
+  [p_versus_np, riemann_hypothesis, navier_stokes, hodge_conjecture, hodge_conjecture_faithful,
     birch_swinnerton_dyer, yang_mills, poincare]
 
 /-- The open Millennium problems whose Lean statements are believed to be faithful. -/
@@ -205,11 +226,11 @@ def incomplete_problems : List ClayProblem :=
   all_problems.filter ClayProblem.is_incomplete
 
 /-- Count of Clay Millennium problem entries in this registry. -/
-theorem all_problems.length_eq : all_problems.length = 7 := by
+theorem all_problems.length_eq : all_problems.length = 8 := by
   decide
 
 /-- Count of open entries with faithful statements. -/
-theorem open_problems.length_eq : open_problems.length = 5 := by
+theorem open_problems.length_eq : open_problems.length = 6 := by
   decide
 
 /-- Count of solved entries. -/
