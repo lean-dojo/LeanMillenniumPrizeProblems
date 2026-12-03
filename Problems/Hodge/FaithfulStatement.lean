@@ -200,4 +200,36 @@ theorem clayHodgeFaithful_geometric_of_le {N d : Nat} (X : SmoothProjectiveVarie
     (h : HasGeometricConiveau X k c H) : HasGeometricConiveau X k c H' := 
   hasGeometricConiveau_of_le X hle h
 
+/-- Geometric coniveau is closed under a JOIN when both subspaces share the same witness set.  Not a
+blanket lattice law: with different witnesses the join can drop below coniveau `c`. -/
+theorem clayHodgeFaithful_geometric_sup {N d : Nat} (X : SmoothProjectiveVariety N d) {k c : Nat}
+    {H H' : Submodule Rat (BettiQ X.topCat k)}
+    (Z : Set (CP N)) (hZ : @IsClosed (CP N) (zariskiTopology N) Z) (hZX : Z <= X.carrier)
+    (hdim : zariskiDim Z + (c : WithBot ENat) <= (d : WithBot ENat))
+    (hH : H <= LinearMap.ker (bettiQRestrict X.topCat (X.complOpen Z hZ) k))
+    (hH' : H' <= LinearMap.ker (bettiQRestrict X.topCat (X.complOpen Z hZ) k)) :
+    HasGeometricConiveau X k c (H ⊔ H') := 
+  hasGeometricConiveau_sup_of_common_witness X Z hZ hZX hdim hH hH'
+
+/-- Sub-Hodge structures are closed under joins. -/
+theorem clayHodgeFaithful_substructure_sup {N d : Nat} (X : SmoothProjectiveVariety N d) (k : Nat)
+    {H H' : Submodule Rat (BettiQ X.topCat k)}
+    (h : IsHodgeSubstructure X k H) (h' : IsHodgeSubstructure X k H') :
+    IsHodgeSubstructure X k (H ⊔ H') := 
+  isHodgeSubstructure_sup X k h h'
+
+/-- **Beyond the degree, the conjecture holds given the injectivity obligation.**  For `k < c` the
+hypothesis pins `complexify H` to `bottom`; the obligation turns that into `H = bottom`, and `bottom`
+has geometric coniveau `>= c` unconditionally.  So outside `c <= k` nothing is left open. -/
+theorem clayHodgeFaithful_of_lt {N d : Nat} (X : SmoothProjectiveVariety N d) {k c : Nat}
+    (hc : k < c) (hinj : bettiToComplex_injective_obligation)
+    (H : Submodule Rat (BettiQ X.topCat k)) (h : HasHodgeConiveau X k c H) :
+    HasGeometricConiveau X k c H := 
+  generalizedHodgeConjecture_of_lt X hc hinj H h
+
+/-- The obligation the `k < c` case rests on: complexification is injective.  True in mathematics,
+not available in this port.  Exposed so its absence is visible rather than assumed. -/
+def clayHodgeFaithful_injectivity_obligation : Prop := 
+  bettiToComplex_injective_obligation
+
 end Problems.Hodge
