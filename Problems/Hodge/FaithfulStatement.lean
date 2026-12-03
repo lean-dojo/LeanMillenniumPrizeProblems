@@ -5,6 +5,7 @@ public import Vendored.Hodge.SanityChecks
 public import Vendored.Hodge.ConiveauTrivial
 public import Vendored.Hodge.ConiveauMono
 public import Vendored.Hodge.ConiveauTextbook
+public import Vendored.Hodge.OrdinaryForms
 
 /-!
 # The faithful Hodge statement, in the repository's namespace
@@ -116,5 +117,17 @@ theorem clayHodgeFaithful_component_iff {N d : Nat} (X : SmoothProjectiveVariety
     (H : Submodule Rat (BettiQ X.topCat ((2 * p : Nat) : Int))) :
     HasHodgeConiveau X (2 * p) p H ↔ complexify H <= hodgeComponent X (2 * p) p p := 
   hasHodgeConiveau_two_mul_iff X p H
+
+/-- The ordinary conjecture in the form where the hypothesis is "the line spanned by the class has
+Hodge coniveau `>= p`" rather than "`bettiToComplex` of it lies in `H^{p,p}`". -/
+def clayHodgeFaithful_coniveauForm : Prop := 
+  OrdinaryHodgeConjectureConiveauForm
+
+/-- **The two wordings agree.**  Proved in both directions, so the Clay statement's meaning does not
+depend on which description of a Hodge class is used.  This is a faithfulness property of the
+formalization, not an assumption about the conjecture. -/
+theorem clayHodgeFaithful_forms_agree :
+    clayHodgeFaithful ↔ clayHodgeFaithful_coniveauForm := 
+  ordinaryHodgeConjecture_iff_coniveauForm
 
 end Problems.Hodge
