@@ -367,4 +367,16 @@ theorem faithful_complexify_ne_bot_of_not {N d : Nat}
     HodgeStatement.complexify H ≠ ⊥ := 
   Problems.Hodge.clayHodgeFaithful_complexify_ne_bot_of_not X h
 
+/-! ### The coniveau-zero gap, reduced -/
+
+theorem faithful_complOpen_carrier {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d) :
+    X.complOpen X.carrier X.isClosed_zariski = (⊥ : TopologicalSpace.Opens X.topCat) := 
+  Problems.Hodge.clayHodgeFaithful_complOpen_carrier X
+
+/-- The canonical empty-restriction obligation implies the one `ConiveauTrivial` names. -/
+theorem faithful_emptyComplement_of_empty
+    (h : Problems.Hodge.clayHodgeFaithful_emptyRestriction_obligation) :
+    HodgeStatement.empty_complement_restriction_is_zero := 
+  Problems.Hodge.clayHodgeFaithful_emptyComplement_of_empty h
+
 end Tests.Hodge.FaithfulRegistry
