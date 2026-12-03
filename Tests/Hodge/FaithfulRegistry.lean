@@ -199,4 +199,23 @@ theorem faithful_cycle_not_pinned {N d : Nat} (X : HodgeStatement.SmoothProjecti
           (X.complOpen Z hZ) ((2 * p : Nat) : Int)) := 
   Problems.Hodge.clayHodgeFaithful_cycleNotPinned X p Z hZ
 
+/-! ### The coniveau family is closed under joins -/
+
+/-- The family of "Hodge coniveau >= c" subspaces is closed under joins, consumed from an importing
+module.  This is the lattice property the coniveau filtration needs. -/
+theorem faithful_coniveau_sup {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    {k c : Nat} {H1 H2 : Submodule Rat (HodgeStatement.BettiQ X.topCat k)}
+    (h1 : HodgeStatement.HasHodgeConiveau X k c H1)
+    (h2 : HodgeStatement.HasHodgeConiveau X k c H2) :
+    HodgeStatement.HasHodgeConiveau X k c (H1 ⊔ H2) := 
+  Problems.Hodge.clayHodgeFaithful_coniveau_sup X h1 h2
+
+/-- Complexification sends joins to joins; recorded separately because it is the technical step the
+above relies on and a regression there should be locatable. -/
+theorem faithful_complexify_sup {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    (k : Nat) (H1 H2 : Submodule Rat (HodgeStatement.BettiQ X.topCat k)) :
+    HodgeStatement.complexify (H1 ⊔ H2) =
+      HodgeStatement.complexify H1 ⊔ HodgeStatement.complexify H2 := 
+  HodgeStatement.complexify_sup X k H1 H2
+
 end Tests.Hodge.FaithfulRegistry
