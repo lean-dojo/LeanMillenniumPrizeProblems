@@ -89,6 +89,10 @@ same-shape false statement was rejected by Lean.
 **Not claimed:** that any division of labour occurred.  One agent wrote the proofs; the cluster compiled
 them.  The value established is a second compiler.
 
+Two of the obligations below were closed after this file was first written: coefficient injectivity
+(previously believed to need a ring homomorphism `ℂ → ℚ`, which was wrong -- a `ℚ`-linear left inverse
+suffices) and the `(2p,p)` bridge.  The corrected reasoning follows `hodge-computer/statement` PR #1.
+
 ## The five gaps, each named as a first-class `Prop`
 
 None is a proof in disguise, and none is stated over a hypothetical object in a way that would make it
@@ -99,7 +103,7 @@ vacuously true.
 | `bettiQ_nontrivial_obligation` | a nonzero cohomology class for some concrete `X` |
 | ~~`bettiToComplex_injective_obligation`~~ | **CLOSED.** injectivity of `H^k(X,ℚ) → H^k(X,ℂ)`; the earlier note claimed a splitting needs a ring hom `ℂ → ℚ`, which was wrong -- a `ℚ`-*linear* left inverse suffices and exists (`bettiToComplex_injective`) |
 | `restriction_from_empty_is_zero_obligation` | `freeZ X ⊥` a zero object: needs the sheafification limit over the empty cover |
-| `hodgeConiveau_to_component_obligation` | superseded — this one was CLOSED by `hasHodgeConiveau_two_mul_iff` |
+| ~~`hodgeConiveau_to_component_obligation`~~ | **CLOSED.** proved outright as `hodgeConiveau_to_component_obligation_holds`, one line from `hasHodgeConiveau_two_mul_iff`; the original attempt stalled on a degree coercion (`2 * p` vs `((2 * p : Nat) : Int)`) |
 | the geometric Gysin class | cup-product pairing, proper pushforward, cycle-class construction on Betti cohomology |
 
 ## The three things most likely to be believed wrongly
