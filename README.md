@@ -121,9 +121,18 @@ properties.
   `dimension_anchor_blocks_inflation` shows it fails at every inflation (so it can separate the
   over-strength packages); `mixedData_numProper_one` and `mixedData_not_numProper_two` show the
   quantifier is the operative part; `dimension_anchor_admits_ordinary_packages` shows it is
-  satisfiable, so it is a repair rather than a contradiction. All three properties are needed: a
-  structural anchor fails the first, an existence-style one fails the second, and dropping
-  satisfiability would fail the third.
+  satisfiable, so it is not a contradiction. But it is **not sufficient**, and the same file proves
+  that too: `complex_dimension_does_not_bound_rational_classes` exhibits an injective rational
+  embedding of `ℚ` into a two-dimensional complex space whose image lies in a **one-dimensional**
+  complex line, so the complex summand is proper while the rational Hodge class space is *all* of the
+  rational cohomology. The interface only requires `extension_of_scalars_qc` to be injective; nothing
+  ties the rational and complex dimension scales together. A sufficient anchor must therefore also
+  bound the rational Hodge classes and force the two scales to agree.
+
+  So the honest summary is: the anchor must be **numerical, per-degree, universal** -- and, in
+  addition, **rational-side**. The first three properties rule out the structural and existence-style
+  candidates; the fourth is what the complex-side bound alone cannot supply. Neither of these files
+  performs the repair; they narrow it.
 
   **Open gap (inhabitance).** `ClayHodge` quantifies over `IsCanonical` realizations; an empty class
   would make it vacuously true again. `Tests/Hodge/VacuityAudit.lean` proves the conditional
