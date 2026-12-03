@@ -79,6 +79,25 @@ theorem hasHodgeConiveau_two_mul_iff {N d : ℕ} (X : SmoothProjectiveVariety N 
     HasHodgeConiveau X (2 * p) p H ↔ complexify H ≤ hodgeComponent X (2 * p) p p :=
   ⟨hasHodgeConiveau_two_mul_le_component X p H, hasHodgeConiveau_two_mul_of_le_component X p H⟩
 
+/-!
+## The `ConiveauMono` obligation, discharged
+
+`ConiveauMono.hodgeConiveau_to_component_obligation` was recorded as open because the degree coercion
+did not elaborate identically in the two positions.  It is now a theorem, and the proof is one line:
+`(hasHodgeConiveau_two_mul_iff X (H := H)).mp h`.  What made it work was writing the degree as
+`((2 * p : Nat) : Int)` in the obligation's statement rather than `2 * p` -- the fourth time this
+coercion mismatch cost an attempt in this port, and the reason the original attempt stalled.
+
+Kept here rather than in `ConiveauMono` because `ConiveauTextbook` imports that module, so the
+witness cannot live there without a cycle.
+-/
+
+/-- **The `(2p, p)` bridge obligation holds.** -/
+theorem hodgeConiveau_to_component_obligation_holds :
+    hodgeConiveau_to_component_obligation := by
+  intro N d X p H h
+  exact (hasHodgeConiveau_two_mul_iff X (H := H)).mp h
+
 end
 
 end HodgeStatement
