@@ -18,7 +18,8 @@ the repair, not in the mathematics, and it has to be stated and fixed rather tha
 
 * `degree_zero_summand_top_gives_class_top` -- `H^{0,0} = ⊤` forces `hodge_class 0 = ⊤`.
 * `anchor_fails_at_zero_of_full_h_zero` -- hence `RatProper d 0` is **false** at any such package.
-* `isRepaired_impossible_of_faithful` -- if every package has `H^{0,0} = ⊤`, the repair class is empty.
+* `repair_all_degrees_incompatible_with_full_h_zero` -- if every package has `H^{0,0} = ⊤`, no
+  repair conjoining the anchor over all degrees can hold.
 * `IsRepaired'` / `not_repaired'_all_inflations` -- the corrected definition, restricted to `p ≠ 0`,
   which still excludes every inflation.
 
