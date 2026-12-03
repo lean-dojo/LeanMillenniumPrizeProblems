@@ -115,7 +115,8 @@ def main():
 
     # README spells the module count in words; compare against the digits derived above.
     words = {24: 'twenty-four', 25: 'twenty-five', 26: 'twenty-six', 27: 'twenty-seven',
-             28: 'twenty-eight', 29: 'twenty-nine', 30: 'thirty'}
+             28: 'twenty-eight', 29: 'twenty-nine', 30: 'thirty',
+             31: 'thirty-one'}
     word = words.get(len(modules))
     stated = re.search(r'in (\S+(?:-\S+)?) modules under `Vendored/`', readme)
     if stated:
