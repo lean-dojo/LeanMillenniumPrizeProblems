@@ -403,4 +403,9 @@ theorem clayHodgeFaithful_single_class_vacuous {N d p : Nat} (X : SmoothProjecti
     HasHodgeConiveau X (2 * p) p (Submodule.span Rat {a}) := 
   hasHodgeConiveau_span_singleton_of_subsingleton X a
 
+/-- The `(2p,p)` bridge obligation, discharged: what used to be a named obligation is a theorem. -/
+theorem clayHodgeFaithful_coniveau_bridge_holds :
+    hodgeConiveau_to_component_obligation := 
+  hodgeConiveau_to_component_obligation_holds
+
 end Problems.Hodge
