@@ -20,6 +20,32 @@ grep -c '^theorem ' Tests/Hodge/FaithfulRegistry.lean      -> 52
 The single `sorry` match is line 1310 of `Problems/Hodge/Millennium.lean`, inside a docstring that
 quotes the *removed* placeholder theorem. It is not code.
 
+## Scope note: which half of this PR is the repair, and which is the new statement
+
+This matters because the two are easy to confuse when reading the diff, and the confusion is one a
+reviewer would rightly object to.
+
+`lean-dojo/LeanMillenniumPrizeProblems` at `603053d` **already contains the contract-repair** for the
+parametric `HodgeData` interface: the vacuity repair, the nonzero cycle-class requirement, the
+disjointness of Hodge summands, and the registry's move from `statement_incomplete` to
+`open_problem`, all with their test files (`StatementIsVacuous`, `CycleClassUnconstrained`,
+`MaximalHodgeBlocked`).  That work is not this PR's.
+
+What this PR adds is:
+
+1. a **second, non-parametric statement** (`Problems/Hodge/FaithfulStatement.lean`) whose cohomology,
+   filtration and algebraicity are derived rather than fields of a data record, plus its registry
+   entry `hodge_conjecture_faithful`;
+2. the `Vendored/` library that statement needs, ported to the 4.31 pin with each 4.31
+   incompatibility recorded;
+3. a faithfulness audit against `hodge-computer/statement` (`docs/FAITHFULNESS_AUDIT.md`);
+4. the structural theorems and gap obligations in `docs/FINAL_STATE.md`.
+
+The registry line `status := open_problem` appears as a `-statement_incomplete / +open_problem` change
+in the diff against `603053d` only because the branch was cut from an older commit and rebased;
+semantically the repair is already upstream.  A reviewer checking the status transition should read
+it against `603053d`, not against the branch point.
+
 ## The three defects of the September 2026 review
 
 1. **Vacuity (PR #9).** `points` was required in bijection with the whole hom-set `Spec ℂ ⟶ X`, which
