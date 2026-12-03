@@ -174,4 +174,29 @@ theorem faithful_forms_agree_backward :
     Problems.Hodge.clayHodgeFaithful_coniveauForm → Problems.Hodge.clayHodgeFaithful := 
   Problems.Hodge.clayHodgeFaithful_forms_agree.2
 
+/-! ### Cycle classes: the easy direction, and the negative control -/
+
+/-- **The easy direction of the Hodge conjecture is a theorem here**, not an assumption: for every
+codimension-`p` cycle, its class satisfies both the hypothesis and the conclusion of the generalized
+conjecture. -/
+theorem faithful_easy_direction {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d) (p : Nat)
+    (D : HodgeStatement.CycleClassDatum X) (Z : D.Cycle p) :
+    HodgeStatement.HasHodgeConiveau X (2 * p) p (Submodule.span Rat {D.cl p Z}) ∧
+      HodgeStatement.HasGeometricConiveau X (2 * p) p (Submodule.span Rat {D.cl p Z}) := 
+  Problems.Hodge.clayHodgeFaithful_easyDirection X p D Z
+
+/-- **Negative control**: the two class properties do not pin the map, because the zero class
+satisfies both.  Asserted so that a future strengthening claimed to "pin" the cycle class must come
+with more than these two properties. -/
+theorem faithful_cycle_not_pinned {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    (p : Nat) (Z : Set (HodgeStatement.CP N))
+    (hZ : @IsClosed (HodgeStatement.CP N) (HodgeStatement.zariskiTopology N) Z) :
+    (HodgeStatement.bettiToComplex X.topCat ((2 * p : Nat) : Int)
+        (0 : HodgeStatement.BettiQ X.topCat ((2 * p : Nat) : Int)) ∈
+      HodgeStatement.hodgeComponent X (2 * p) p p) ∧
+      (0 : HodgeStatement.BettiQ X.topCat ((2 * p : Nat) : Int)) ∈
+        LinearMap.ker (HodgeStatement.bettiQRestrict X.topCat
+          (X.complOpen Z hZ) ((2 * p : Nat) : Int)) := 
+  Problems.Hodge.clayHodgeFaithful_cycleNotPinned X p Z hZ
+
 end Tests.Hodge.FaithfulRegistry
