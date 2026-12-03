@@ -390,4 +390,24 @@ theorem faithful_span_singleton_le {N d k p q : Nat}
       HodgeStatement.hodgeComponent X k p q := 
   Problems.Hodge.clayHodgeFaithful_span_singleton_le X a h
 
+/-! ### Coefficient injectivity, and the now-unconditional out-of-degree case -/
+
+theorem faithful_bettiToComplex_injective {N d : Nat}
+    (X : HodgeStatement.SmoothProjectiveVariety N d) (k : Nat) :
+    Function.Injective (HodgeStatement.bettiToComplex X.topCat (k : Int)) := 
+  HodgeStatement.bettiToComplex_injective X.topCat (k : Int)
+
+theorem faithful_complexify_eq_bot_iff {N d : Nat}
+    (X : HodgeStatement.SmoothProjectiveVariety N d) (k : Nat)
+    (H : Submodule Rat (HodgeStatement.BettiQ X.topCat k)) :
+    HodgeStatement.complexify H = ⊥ ↔ H = ⊥ := 
+  Problems.Hodge.clayHodgeFaithful_complexify_eq_bot_iff X k H
+
+theorem faithful_out_of_degree {N d k c : Nat}
+    (X : HodgeStatement.SmoothProjectiveVariety N d) (hc : k < c)
+    (H : Submodule Rat (HodgeStatement.BettiQ X.topCat k))
+    (h : HodgeStatement.HasHodgeConiveau X k c H) :
+    HodgeStatement.HasGeometricConiveau X k c H := 
+  Problems.Hodge.clayHodgeFaithful_out_of_degree X hc H h
+
 end Tests.Hodge.FaithfulRegistry
