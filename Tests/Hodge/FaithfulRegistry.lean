@@ -272,4 +272,17 @@ theorem faithful_of_lt {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N
     HodgeStatement.HasGeometricConiveau X k c H := 
   Problems.Hodge.clayHodgeFaithful_of_lt X hc hinj H h
 
+/-! ### Vacuity audit: where the statement's content comes from -/
+
+/-- If rational cohomology in degree `2p` is trivial, the hypothesis holds for every class.  Proved so
+that the statement's non-vacuity is seen to rest on nontriviality of `BettiQ`, which this port does
+NOT establish. -/
+theorem faithful_hypothesis_vacuous_of_subsingleton {N d p : Nat}
+    (X : HodgeStatement.SmoothProjectiveVariety N d)
+    [Subsingleton (HodgeStatement.BettiQ X.topCat ((2 * p : Nat) : Int))] :
+    forall (a : HodgeStatement.BettiQ X.topCat ((2 * p : Nat) : Int)),
+      HodgeStatement.bettiToComplex X.topCat ((2 * p : Nat) : Int) a ∈
+        HodgeStatement.hodgeComponent X (2 * p) p p := 
+  Problems.Hodge.clayHodgeFaithful_hypothesis_vacuous_of_subsingleton X
+
 end Tests.Hodge.FaithfulRegistry
