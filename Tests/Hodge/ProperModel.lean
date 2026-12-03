@@ -285,4 +285,28 @@ the "no realizations at all" route to vacuity is closed. -/
 theorem realization_type_inhabited : Nonempty HodgeTheoryRealization.{0, 0, 0} :=
   ⟨modelRealization⟩
 
+/-! ### What the model realization does and does not witness
+
+`ClayStatement` holds at `modelRealization`, but only because the containment is trivial above degree
+zero.  Stating that plainly keeps the package from being read as a substantive witness. -/
+
+/-- The model realization does satisfy the Clay statement. -/
+theorem modelRealization_clayStatement : modelRealization.ClayStatement := by
+  rw [Tests.Hodge.ConstraintLedger.clayStatement_iff_hodge_class_le]
+  intro X p
+  have hX : modelRealization.assignment.data X = modelData X := rfl
+  by_cases hp : p = 0
+  · subst hp
+    rw [hX, modelData_hodge_class_zero X, modelData_algebraic_zero_top X]
+  · rw [hX, modelData_hodge_class_bot X hp, modelData_algebraic_bot_of_pos X hp]
+
+/-- **But it witnesses nothing above degree zero.**  In every positive degree both sides are `⊥`, so
+the containment is vacuous there.  `modelRealization` therefore shows only that the interface admits
+a realization at all, not that the conjecture has content. -/
+theorem modelRealization_vacuous_above_zero (X : SmoothProjectiveVariety ℂ) {p : ℕ} (hp : p ≠ 0) :
+    (modelRealization.assignment.data X).hodge_class p = ⊥ ∧
+      (modelRealization.assignment.data X).algebraic_cohomology p = ⊥ ∧
+      Nontrivial ((modelRealization.assignment.data X).cohomology_q (2 * p)) :=
+  modelData_vacuous_in_positive_degree X hp
+
 end Tests.Hodge.ProperModel
