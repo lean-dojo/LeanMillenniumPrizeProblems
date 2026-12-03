@@ -316,4 +316,39 @@ theorem faithful_summand_bot_of_out_of_range {N d : Nat}
     HodgeStatement.complexify H ⊓ HodgeStatement.hodgeComponent X k p.1 (k - p.1) = ⊥ := 
   Problems.Hodge.clayHodgeFaithful_summand_bot_of_out_of_range X k H p hout
 
+/-! ### Admissible cycle-class maps are closed under linear combinations -/
+
+/-- The zero map is admissible: the two class properties do not exclude it. -/
+theorem faithful_admissible_zero {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    (Cycle : Nat -> Type) (support : forall p : Nat, Cycle p -> Set (HodgeStatement.CP N))
+    (hclosed : forall p (Z : Cycle p),
+      @IsClosed (HodgeStatement.CP N) (HodgeStatement.zariskiTopology N) (support p Z)) :
+    HodgeStatement.IsAdmissibleCycleClassMap (X := X) Cycle support hclosed (fun _ _ => 0) := 
+  Problems.Hodge.clayHodgeFaithful_admissible_zero X Cycle support hclosed
+
+/-- The admissible set is closed under addition, so it is not a set of isolated points. -/
+theorem faithful_admissible_add {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    (Cycle : Nat -> Type) (support : forall p : Nat, Cycle p -> Set (HodgeStatement.CP N))
+    (hclosed : forall p (Z : Cycle p),
+      @IsClosed (HodgeStatement.CP N) (HodgeStatement.zariskiTopology N) (support p Z))
+    (cl1 cl2 : forall p : Nat,
+      Cycle p -> HodgeStatement.BettiQ X.topCat ((2 * p : Nat) : Int))
+    (h1 : HodgeStatement.IsAdmissibleCycleClassMap (X := X) Cycle support hclosed cl1)
+    (h2 : HodgeStatement.IsAdmissibleCycleClassMap (X := X) Cycle support hclosed cl2) :
+    HodgeStatement.IsAdmissibleCycleClassMap (X := X) Cycle support hclosed
+      (fun p Z => cl1 p Z + cl2 p Z) := 
+  Problems.Hodge.clayHodgeFaithful_admissible_closed X Cycle support hclosed cl1 cl2 h1 h2
+
+/-- And under `ℚ`-scaling: so the set is either `{0}` or contains a whole line. -/
+theorem faithful_admissible_smul {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    (Cycle : Nat -> Type) (support : forall p : Nat, Cycle p -> Set (HodgeStatement.CP N))
+    (hclosed : forall p (Z : Cycle p),
+      @IsClosed (HodgeStatement.CP N) (HodgeStatement.zariskiTopology N) (support p Z))
+    (q : Rat) (cl : forall p : Nat,
+      Cycle p -> HodgeStatement.BettiQ X.topCat ((2 * p : Nat) : Int))
+    (h : HodgeStatement.IsAdmissibleCycleClassMap (X := X) Cycle support hclosed cl) :
+    HodgeStatement.IsAdmissibleCycleClassMap (X := X) Cycle support hclosed
+      (fun p Z => q • cl p Z) := 
+  Problems.Hodge.clayHodgeFaithful_admissible_smul X Cycle support hclosed q cl h
+
 end Tests.Hodge.FaithfulRegistry
