@@ -11,6 +11,7 @@ public import Vendored.Hodge.ConiveauLattice
 public import Vendored.Hodge.HodgeComponentBasic
 public import Vendored.Hodge.ConiveauAsymmetry
 public import Vendored.Hodge.VacuityAudit
+public import Vendored.Hodge.ConiveauMeet
 
 /-!
 # The faithful Hodge statement, in the repository's namespace
@@ -247,5 +248,19 @@ cohomology.  Without it the hypothesis is vacuous for that variety, and this por
 Exposed as a first-class Prop so the gap is visible. -/
 def clayHodgeFaithful_bettiNontrivial_obligation : Prop := 
   bettiQ_nontrivial_obligation
+
+/-- Complexification is monotone at meets, one direction only.  The converse fails in general, which
+is why the Hodge-coniveau condition cannot be pulled down to a subspace. -/
+theorem clayHodgeFaithful_complexify_inf {N d : Nat} (X : SmoothProjectiveVariety N d) (k : Nat)
+    (H1 H2 : Submodule Rat (BettiQ X.topCat k)) :
+    complexify (H1 ⊓ H2) <= complexify H1 ⊓ complexify H2 := 
+  complexify_inf_le X k H1 H2
+
+/-- **Geometric coniveau is closed under meets**, a corollary of downward closure.  The Hodge side
+has no such unconditional theorem; that is the asymmetry. -/
+theorem clayHodgeFaithful_geometric_inf {N d : Nat} (X : SmoothProjectiveVariety N d) {k c : Nat}
+    {H H' : Submodule Rat (BettiQ X.topCat k)} (h : HasGeometricConiveau X k c H) :
+    HasGeometricConiveau X k c (H ⊓ H') := 
+  hasGeometricConiveau_inf X h
 
 end Problems.Hodge
