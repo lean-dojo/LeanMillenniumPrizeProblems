@@ -104,4 +104,28 @@ theorem faithful_variety_hierarchy_inhabited :
     HodgeStatement.zariskiDim (Set.univ : Set (HodgeStatement.CP 0)) = 0 :=
   Problems.Hodge.clayHodgeFaithful_cp0_dim
 
+/-! ### The fragments, reachable from the production entry point -/
+
+/-- The conjecture's hypothesis is inhabited at the zero subspace. -/
+theorem faithful_hypothesis_inhabited {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    (k c : Nat) :
+    HodgeStatement.HasHodgeConiveau X k c (Bot.bot : Submodule Rat (HodgeStatement.BettiQ X.topCat k)) := 
+  Problems.Hodge.clayHodgeFaithful_hypothesis_inhabited X k c
+
+/-- Beyond the degree the Hodge-coniveau condition is an equality. -/
+theorem faithful_coniveau_is_equation {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    {k c : Nat} (hc : k < c) (H : Submodule Rat (HodgeStatement.BettiQ X.topCat k)) :
+    HodgeStatement.HasHodgeConiveau X k c H <-> HodgeStatement.complexify H = Bot.bot := 
+  Problems.Hodge.clayHodgeFaithful_coniveau_is_equation X hc H
+
+/-- The coniveau-zero case is conditional on two named obligations, not proved outright. -/
+theorem faithful_zero_is_conditional :
+    (Problems.Hodge.clayHodgeFaithful_empty_complement_obligation ->
+      forall {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d),
+        HodgeStatement.zariskiDim X.carrier <= (d : WithBot ENat) ->
+        forall (k : Nat) (H : Submodule Rat (HodgeStatement.BettiQ X.topCat k)),
+          HodgeStatement.HasHodgeConiveau X k 0 H ->
+          HodgeStatement.HasGeometricConiveau X k 0 H) := 
+  fun hE => fun {N d} X hX k H hh => Problems.Hodge.clayHodgeFaithful_zero_of_dim_le X hX hE k H hh
+
 end Tests.Hodge.FaithfulRegistry
