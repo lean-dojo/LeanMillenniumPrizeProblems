@@ -8,6 +8,7 @@ public import Vendored.Hodge.ConiveauTextbook
 public import Vendored.Hodge.OrdinaryForms
 public import Vendored.Hodge.CycleClassPinned
 public import Vendored.Hodge.CycleClassLinear
+public import Vendored.Hodge.ConiveauVanishingComplexify
 public import Vendored.Hodge.ConiveauLattice
 public import Vendored.Hodge.HodgeComponentBasic
 public import Vendored.Hodge.ConiveauAsymmetry
@@ -308,5 +309,19 @@ theorem clayHodgeFaithful_admissible_zero {N d : Nat} (X : SmoothProjectiveVarie
     (hclosed : forall p (Z : Cycle p), @IsClosed (CP N) (zariskiTopology N) (support p Z)) :
     IsAdmissibleCycleClassMap (X := X) Cycle support hclosed (fun _ _ => 0) := 
   isAdmissible_zero (X := X) Cycle support hclosed
+
+/-- **A vanishing complexification buys every coniveau.**  If `complexify H = bottom` then `H` satisfies
+the generalized conjecture's hypothesis at EVERY coniveau, with no other hypothesis. -/
+theorem clayHodgeFaithful_coniveau_of_complexify_bot {N d : Nat} (X : SmoothProjectiveVariety N d)
+    {k : Nat} {H : Submodule Rat (BettiQ X.topCat k)} (hbot : complexify H = ⊥) (c : Nat) :
+    HasHodgeConiveau X k c H := 
+  hasHodgeConiveau_of_complexify_eq_bot X hbot c
+
+/-- The contrapositive, which says where the content lives: a failed coniveau forces a nonzero
+complexification. -/
+theorem clayHodgeFaithful_complexify_ne_bot_of_not {N d : Nat} (X : SmoothProjectiveVariety N d)
+    {k c : Nat} {H : Submodule Rat (BettiQ X.topCat k)}
+    (h : ¬ HasHodgeConiveau X k c H) : complexify H ≠ ⊥ := 
+  complexify_ne_bot_of_not_hasHodgeConiveau X h
 
 end Problems.Hodge
