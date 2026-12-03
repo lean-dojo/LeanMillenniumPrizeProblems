@@ -18,6 +18,7 @@ public import Vendored.Hodge.VacuityAudit
 public import Vendored.Hodge.ConiveauMeet
 public import Vendored.Hodge.HodgeComponentVanishing
 public import Vendored.Hodge.ConiveauUnconditional
+public import Vendored.Hodge.OrdinarySingleClass
 
 /-!
 # The faithful Hodge statement, in the repository's namespace
@@ -380,5 +381,26 @@ theorem clayHodgeFaithful_out_of_degree {N d : Nat} (X : SmoothProjectiveVariety
     (hc : k < c) (H : Submodule Rat (BettiQ X.topCat k))
     (h : HasHodgeConiveau X k c H) : HasGeometricConiveau X k c H := 
   generalizedHodgeConjecture_of_lt_unconditional X hc H h
+
+/-- **For one class, the coniveau hypothesis and Hodge-component membership are the same condition.**
+
+`HasHodgeConiveau X (2p) p (Q·a)` iff `bettiToComplex a ∈ H^{p,p}`.  This closes the last degree of
+freedom in the ordinary conjecture's hypothesis: whether a reader thinks of the hypothesis as
+"a class lies in a Hodge component" or as "its line has Hodge coniveau >= p", the two are provably
+equal here rather than merely intended to agree. -/
+theorem clayHodgeFaithful_single_class_iff {N d p : Nat} (X : SmoothProjectiveVariety N d)
+    (a : BettiQ X.topCat (2 * p)) :
+    HasHodgeConiveau X (2 * p) p (Submodule.span Rat {a}) ↔
+      bettiToComplex X.topCat ((2 * p : Nat) : Int) a ∈ hodgeComponent X (2 * p) p p := 
+  hasHodgeConiveau_span_singleton_iff_component X a
+
+/-- The single-class equivalence is vacuous exactly when the cohomology of that degree is: with trivial
+cohomology the class is `0`, the spanned line is `⊥`, and the hypothesis holds.  Stated so the
+equivalence is not mistaken for a statement that settles anything about cohomology. -/
+theorem clayHodgeFaithful_single_class_vacuous {N d p : Nat} (X : SmoothProjectiveVariety N d)
+    [Subsingleton (BettiQ X.topCat ((2 * p : Nat) : Int))]
+    (a : BettiQ X.topCat ((2 * p : Nat) : Int)) :
+    HasHodgeConiveau X (2 * p) p (Submodule.span Rat {a}) := 
+  hasHodgeConiveau_span_singleton_of_subsingleton X a
 
 end Problems.Hodge
