@@ -111,6 +111,16 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`; check with `#print
     true in mathematics (ℂ is flat over ℚ) but not available here, and cannot be derived:
     `complexify H = span_ℂ (range of bettiToComplex)`, so it vanishing only forces every `bettiToComplex x`
     to vanish, not `x`.  A splitting would need a ring homomorphism ℂ → ℚ, and there is none.
+  - The hypothesis is **vacuous when the cohomology of that degree is trivial**
+    (`ordinaryConjecture_hypothesis_trivial_of_subsingleton`): if `BettiQ X (2p)` is a subsingleton then
+    every class satisfies it.  So the statement's content rests on `BettiQ` being nontrivial, which is
+    infrastructure, not phrasing.  No theorem here exhibits a nonzero cohomology class, so non-vacuity
+    is **not** certified; the gap is `bettiQ_nontrivial_obligation`.  It is not vacuous-*true* either:
+    the conclusion still demands a closed `Z` of codimension `p`, which trivial cohomology does not
+    supply.
+  - Hodge components are `⊥` outside the geometric range (`hodgeComponent_eq_bot_of_gt`), **given**
+    the holomorphic Poincaré lemma, which this repository does not prove.  So that statement is
+    conditional too, and the condition is named in its signature rather than assumed.
 
   Neither statement is proved.
 
