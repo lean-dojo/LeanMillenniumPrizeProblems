@@ -3,6 +3,7 @@ module
 public import Vendored.Hodge.Statement
 public import Vendored.Hodge.SanityChecks
 public import Vendored.Hodge.ConiveauTrivial
+public import Vendored.Hodge.ConiveauMono
 
 /-!
 # The faithful Hodge statement, in the repository's namespace
@@ -93,5 +94,21 @@ theorem clayHodgeFaithful_zero_of_dim_le :
       ∀ (k : ℕ) (H : Submodule ℚ (BettiQ X.topCat k)),
         HasHodgeConiveau X k 0 H → HasGeometricConiveau X k 0 H :=
   generalizedHodgeConjecture_zero_of_dim_le
+
+/-- Both coniveau conditions are antitone in the coniveau: the generalized statement's instances are
+nested, not a bag of unrelated predicates. -/
+theorem clayHodgeFaithful_coniveau_antitone {N d : Nat} (X : SmoothProjectiveVariety N d)
+    {k c c' : Nat} (hcc : c' <= c) {H : Submodule Rat (BettiQ X.topCat k)}
+    (h : HasHodgeConiveau X k c H) : HasHodgeConiveau X k c' H := 
+  hasHodgeConiveau_antitone X hcc h
+
+theorem clayHodgeFaithful_geometric_antitone {N d : Nat} (X : SmoothProjectiveVariety N d)
+    {k c c' : Nat} (hcc : c' <= c) {H : Submodule Rat (BettiQ X.topCat k)}
+    (h : HasGeometricConiveau X k c H) : HasGeometricConiveau X k c' H := 
+  hasGeometricConiveau_antitone X hcc h
+
+/-- The obligation blocking the textbook reading at `(2p, p)`, as a first-class Prop. -/
+def clayHodgeFaithful_component_obligation : Prop := 
+  hodgeConiveau_to_component_obligation
 
 end Problems.Hodge
