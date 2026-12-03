@@ -75,12 +75,13 @@ Mathlib `fc4f59e`, this repository is 4.31) and every added declaration listed a
 
 ## Cluster verification
 
-Two ProofMesh tasks, both `compiler_checked=true`:
+Three ProofMesh tasks, all `compiler_checked=true`:
 
 | task | statement | verify / submit |
 | :-- | :-- | :-- |
 | `hodge_complexify_bot2` | `complexify ⊥ = ⊥` | ok / ok |
 | `hodge_complexify_sup` | `complexify (H₁ ⊔ H₂) = complexify H₁ ⊔ complexify H₂` | ok, 13875 ms / ok, 13547 ms |
+| `hodge_single_class_iff_v2` | `HasHodgeConiveau X (2p) p (ℚ·a) ↔ bettiToComplex a ∈ H^{p,p}` | ok, 15656 ms / ok, 15250 ms |
 
 The second is the statement that took seven failed local attempts (the `Submodule.coe_sup` SUM-vs-UNION
 trap), so the cluster is shown to accept a non-mechanical proof against the ported library.  A
