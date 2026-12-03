@@ -93,6 +93,56 @@ A repair nobody can satisfy would be useless.  `mixedData` witnesses satisfiabil
 The universal form is what does the work.  `mixedData` satisfies the `∃` version and violates the
 `∀` version, which is precisely the failure mode `PropernessNotEnough.lean` records. -/
 
+/-! ### A caveat that the naive form hides
+
+`NumProper` compares **complex** dimensions.  The interface's cycle classes live in the **rational**
+cohomology, and nothing in `HodgeData` ties the two dimension scales together: `extension_of_scalars_qc`
+only has to be *injective*, not surjective or codimension-preserving.  The abstract fact below shows the
+gap concretely -- an injective rational embedding of `ℚ` into a two-dimensional complex space whose
+image lies in a **one-dimensional** complex subspace has its comap equal to `⊤`.
+
+Consequence, stated honestly: `NumProper` alone is a **necessary** shape but not a sufficient
+repair.  A sufficient anchor has to constrain the rational cohomology as well, e.g. by bounding
+`finrank ℚ (hodge_class p)` against `finrank ℚ (cohomology_q (2*p))` *and* requiring the two scales to
+agree.  That is why this file states the shape and the caveat rather than claiming a finished repair. -/
+
+/-- A rational embedding of `ℚ` into the plane, sending every rational to the constant vector. -/
+noncomputable def embQ : ℚ →ₗ[ℚ] (Fin 2 → ℂ) where
+  toFun := fun q _ => (algebraMap ℚ ℂ) q
+  map_add' := by intro a b; funext i; simp
+  map_smul' := by intro c a; funext i; simp [Algebra.smul_def]
+
+/-- The diagonal complex line. -/
+noncomputable def diagS : Submodule ℂ (Fin 2 → ℂ) :=
+  Submodule.span ℂ {fun _ => (1 : ℂ)}
+
+theorem diag_mem : (fun _ => (1 : ℂ) : Fin 2 → ℂ) ∈ diagS := Submodule.subset_span rfl
+
+theorem embQ_mem_diagS (q : ℚ) : embQ q ∈ diagS := by
+  have h : embQ q = (algebraMap ℚ ℂ q) • (fun _ => (1 : ℂ) : Fin 2 → ℂ) := by
+    funext i; simp [embQ]
+  rw [h]
+  exact Submodule.smul_mem _ _ diag_mem
+
+theorem diagS_finrank_one : Module.finrank ℂ diagS = 1 := by
+  rw [diagS, finrank_span_singleton (by
+    intro h
+    have h0 := congrFun h 0
+    simp at h0)]
+
+/-- **The caveat, made concrete.**  A one-dimensional complex subspace whose rational comap is `⊤`:
+complex dimension alone does not bound what the rational Hodge class space can be. -/
+theorem complex_dimension_does_not_bound_rational_classes :
+    Module.finrank ℂ diagS < Module.finrank ℂ (Fin 2 → ℂ) ∧
+      Submodule.comap embQ (diagS.restrictScalars ℚ) = ⊤ := by
+  refine ⟨?_, ?_⟩
+  · rw [diagS_finrank_one]
+    show 1 < Module.finrank ℂ (Fin 2 → ℂ)
+    simp
+  · refine eq_top_iff.mpr ?_
+    intro q _
+    exact embQ_mem_diagS q
+
 /-- **Summary.**  The numerical, per-degree, universal anchor: (i) blocks every inflation, and
 (ii) is satisfiable by an ordinary package.  Both halves are needed for it to be a repair rather than
 a contradiction. -/
