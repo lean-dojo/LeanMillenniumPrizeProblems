@@ -379,4 +379,15 @@ theorem faithful_emptyComplement_of_empty
     HodgeStatement.empty_complement_restriction_is_zero := 
   Problems.Hodge.clayHodgeFaithful_emptyComplement_of_empty h
 
+/-! ### One class in a Hodge component bounds its line -/
+
+theorem faithful_span_singleton_le {N d k p q : Nat}
+    (X : HodgeStatement.SmoothProjectiveVariety N d)
+    (a : HodgeStatement.BettiQ X.topCat k)
+    (h : HodgeStatement.bettiToComplex X.topCat k a ∈
+      HodgeStatement.hodgeComponent X k p q) :
+    HodgeStatement.complexify (Submodule.span Rat {a}) ≤
+      HodgeStatement.hodgeComponent X k p q := 
+  Problems.Hodge.clayHodgeFaithful_span_singleton_le X a h
+
 end Tests.Hodge.FaithfulRegistry
