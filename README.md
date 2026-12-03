@@ -28,7 +28,8 @@ Clay PDFs. The same three steps run in CI on every push and pull request.
 | Navier–Stokes | `Problems/NavierStokes/Millennium.lean` | any one of `MillenniumNavierStokes.FeffermanA`, `FeffermanB`, `FeffermanC`, `FeffermanD` | Open |
 | Birch and Swinnerton-Dyer | `Problems/BirchSwinnertonDyer/Millennium.lean` | `MillenniumBirchSwinnertonDyer.ClayBirchSwinnertonDyer` | Open |
 | Poincaré Conjecture | `Problems/Poincare/Millennium.lean` | `MillenniumPoincare.ClayPoincareConjecture` | Solved by Perelman; Lean proof not included |
-| Hodge Conjecture | `Problems/Hodge/Millennium.lean` | `MillenniumHodge.ClayHodge` | Open (statements repaired; see below) |
+| Hodge Conjecture (axiomatic interface) | `Problems/Hodge/Millennium.lean` | `MillenniumHodge.ClayHodge` | Open; repaired interface, not a faithful statement (see below) |
+| Hodge Conjecture (faithful statement) | `Problems/Hodge/FaithfulStatement.lean` | `Problems.Hodge.clayHodgeFaithful` | Open; construction-based statement (see below) |
 | Yang–Mills existence and mass gap | `Problems/YangMills/Millennium.lean` | none | Statement incomplete, not a valid target (see below) |
 
 `Problems/Registry.lean` records the same information as checked Lean metadata, including the
@@ -49,9 +50,34 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`; check with `#print
   disjunction is proved outright in `Tests/NavierStokes/AggregateIsTrivial.lean` (zero force plus
   the scaling symmetry of the equations, no fluid dynamics).
 - **Yang–Mills.** Not a valid target until the statement is rewritten; see the next section.
-- **Hodge.** The two defects below are repaired, so the statement is now an open target with a
-  theme; a `sorry`-free proof of `MillenniumHodge.ClayHodge` settles it. The statement remains
-  an axiomatic interface rather than a construction from native singular cohomology.
+- **Hodge — two registered statements, both open.**
+
+  `MillenniumHodge.ClayHodge` (`Problems/Hodge/Millennium.lean`) is the axiomatic interface the
+  September 2026 review found defective.  Three of its defects are repaired below, but it remains
+  an interface: complex cohomology, the Hodge summands, the cycle-class map and the rational-complex
+  comparison are *fields* of a data record, and seven `IsCanonical` axioms pin them partly.  The
+  interface is now provably **stronger** than the conjecture
+  (`Tests/Hodge/ClayOverstrength.lean`, `clayHodge_iff_full_span_all`), so it is not a faithful
+  target.  It is retained because 257 theorems in `Tests/Hodge/` constrain it and deleting it would
+  orphan them without disproving anything.
+
+  `Problems.Hodge.clayHodgeFaithful` (`Problems/Hodge/FaithfulStatement.lean`) is the
+  **construction-based** statement: derived-sheaf cohomology of the constant sheaf `ℚ_{X^an}`,
+  Hodge components `F^p ∩ conj F^q` for the filtration built from the holomorphic de Rham complex,
+  varieties as closed subvarieties of `ℂℙ^N`, and algebraicity by Grothendieck's excision condition
+  with **no** cycle-class map.  It has no free data.  It is ported from the Apache-2.0 formalization
+  `hodge-computer/statement` (commit `f65f5af`) and re-based onto this repository's Mathlib
+  `v4.31.0` in nine modules under `Vendored/`, all of which build with zero errors and zero `sorry`.
+
+  The classical statement is derived inside Lean from Grothendieck's generalized one
+  (`Problems.Hodge.clayHodgeFaithful_of_grothendieck`), and non-vacuity is machine-checked
+  (`clayHodgeFaithful_filtration_antitone`, `..._filtration_zero`, `..._cp0_dim`, standard axioms
+  only).  The two registry entries are deliberately **not linked**;
+  `Tests/Hodge/FaithfulRegistry.lean` pins that separation so a future edit cannot merge them
+  silently, and `Tests/Hodge/FaithfulRegistryNegControl.lean` shows the separation check is
+  refutable in form rather than a restatement.
+
+  Neither statement is proved.
 
 ## Known incomplete statements and repaired ones
 
