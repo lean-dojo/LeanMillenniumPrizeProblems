@@ -66,7 +66,7 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`; check with `#print
   Hodge components `F^p ∩ conj F^q` for the filtration built from the holomorphic de Rham complex,
   varieties as closed subvarieties of `ℂℙ^N`, and algebraicity by Grothendieck's excision condition.
   It is ported from the Apache-2.0 formalization `hodge-computer/statement` (commit `f65f5af`) and
-  re-based onto this repository's Mathlib `v4.31.0` in nineteen modules under `Vendored/`, all of which
+  re-based onto this repository's Mathlib `v4.31.0` in twenty modules under `Vendored/`, all of which
   build with zero errors and zero `sorry`.  Faithfulness to that upstream baseline is machine-checked
   in `docs/FAITHFULNESS_AUDIT.md`: declarations extracted from both trees and diffed, 0 missing and
   0 signature differences across 190 shared declarations, every added declaration listed.
