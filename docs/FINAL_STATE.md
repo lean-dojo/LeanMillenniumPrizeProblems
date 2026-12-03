@@ -20,31 +20,41 @@ grep -c '^theorem ' Tests/Hodge/FaithfulRegistry.lean      -> 52
 The single `sorry` match is line 1310 of `Problems/Hodge/Millennium.lean`, inside a docstring that
 quotes the *removed* placeholder theorem. It is not code.
 
-## Scope note: which half of this PR is the repair, and which is the new statement
+## Scope note: which part of this PR is the repair, and which is the new statement
 
-This matters because the two are easy to confuse when reading the diff, and the confusion is one a
-reviewer would rightly object to.
+This matters because the two are easy to conflate when reading the diff, and I got it wrong once
+while writing this very note -- the correction is recorded below rather than quietly overwritten.
 
-`lean-dojo/LeanMillenniumPrizeProblems` at `603053d` **already contains the contract-repair** for the
-parametric `HodgeData` interface: the vacuity repair, the nonzero cycle-class requirement, the
-disjointness of Hodge summands, and the registry's move from `statement_incomplete` to
-`open_problem`, all with their test files (`StatementIsVacuous`, `CycleClassUnconstrained`,
-`MaximalHodgeBlocked`).  That work is not this PR's.
+**Verified topology** (each line is a `git merge-base --is-ancestor` result):
 
-What this PR adds is:
+- GitHub `lean-dojo/LeanMillenniumPrizeProblems` `main` is at `603053d` (2026-09-10);
+- `603053d` is an ancestor of this PR's head;
+- the repair commits `474aba4` (vacuity + nonzero cycle class) and `1bb1aca` (disjoint summands) are
+  **not** ancestors of `603053d` -- they are in this PR, and this PR is where they land;
+- at `603053d` the vacuity test file exists but `MaximalHodgeBlocked` and
+  `FundamentalClassSharpening` do not, and the registry still says `statement_incomplete`.
 
-1. a **second, non-parametric statement** (`Problems/Hodge/FaithfulStatement.lean`) whose cohomology,
-   filtration and algebraicity are derived rather than fields of a data record, plus its registry
+So the registry's `statement_incomplete -> open_problem` move is **this PR's**, not pre-existing.
+
+**What I wrote here first, and why it was wrong.** My first version of this note claimed `603053d`
+already carried the whole repair and that the status change was a rebase artefact.  I had compared
+against my *local* `main` (`8590f17`), which is 8 commits ahead of GitHub's `main` because those
+commits were pushed from this working tree.  A local branch ref is not the upstream baseline; the
+baseline is the SHA GitHub reports as `base.sha`.  Had I left that note in, a reviewer comparing
+`603053d` would find the claim false in the direction that makes this PR look smaller than it is --
+one of the two directions of error that matters, and the one I could not have detected by reading
+my own text.
+
+What this PR adds, in order of what a reviewer should look at first:
+
+1. the repair of the parametric `HodgeData` interface (vacuity, nonzero cycle class, disjoint
+   summands) with its negative-control test files, and the registry status move;
+2. a **second, non-parametric statement** (`Problems/Hodge/FaithfulStatement.lean`) plus its registry
    entry `hodge_conjecture_faithful`;
-2. the `Vendored/` library that statement needs, ported to the 4.31 pin with each 4.31
-   incompatibility recorded;
-3. a faithfulness audit against `hodge-computer/statement` (`docs/FAITHFULNESS_AUDIT.md`);
-4. the structural theorems and gap obligations in `docs/FINAL_STATE.md`.
-
-The registry line `status := open_problem` appears as a `-statement_incomplete / +open_problem` change
-in the diff against `603053d` only because the branch was cut from an older commit and rebased;
-semantically the repair is already upstream.  A reviewer checking the status transition should read
-it against `603053d`, not against the branch point.
+3. the `Vendored/` library that statement needs, ported to the 4.31 pin with each incompatibility
+   recorded;
+4. a faithfulness audit against `hodge-computer/statement` (`docs/FAITHFULNESS_AUDIT.md`);
+5. the structural theorems and named gap obligations in this file's later sections.
 
 ## The three defects of the September 2026 review
 
