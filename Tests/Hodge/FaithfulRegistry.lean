@@ -218,4 +218,31 @@ theorem faithful_complexify_sup {N d : Nat} (X : HodgeStatement.SmoothProjective
       HodgeStatement.complexify H1 ⊔ HodgeStatement.complexify H2 := 
   HodgeStatement.complexify_sup X k H1 H2
 
+/-! ### Hodge components and maximal coniveau -/
+
+theorem faithful_component_le_filtration {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    (k p q : Nat) :
+    HodgeStatement.hodgeComponent X k p q <= HodgeStatement.hodgeFiltration X k p := 
+  Problems.Hodge.clayHodgeFaithful_component_le_filtration X k p q
+
+theorem faithful_component_le_conj {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    (k p q : Nat) :
+    HodgeStatement.hodgeComponent X k p q <=
+      HodgeStatement.conjSubmodule (HodgeStatement.hodgeFiltration X k q) := 
+  Problems.Hodge.clayHodgeFaithful_component_le_conj X k p q
+
+theorem faithful_max_coniveau_pure {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    (k : Nat) (H : Submodule Rat (HodgeStatement.BettiQ X.topCat k))
+    (h : HodgeStatement.HasHodgeConiveau X k k H) :
+    HodgeStatement.complexify H <= HodgeStatement.hodgeComponent X k k 0 := 
+  Problems.Hodge.clayHodgeFaithful_max_coniveau_pure X k H h
+
+/-! ### Geometric coniveau is downward closed -/
+
+theorem faithful_geometric_of_le {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    {k c : Nat} {H H' : Submodule Rat (HodgeStatement.BettiQ X.topCat k)} (hle : H' <= H)
+    (h : HodgeStatement.HasGeometricConiveau X k c H) :
+    HodgeStatement.HasGeometricConiveau X k c H' := 
+  Problems.Hodge.clayHodgeFaithful_geometric_of_le X hle h
+
 end Tests.Hodge.FaithfulRegistry
