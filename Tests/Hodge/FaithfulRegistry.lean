@@ -285,4 +285,18 @@ theorem faithful_hypothesis_vacuous_of_subsingleton {N d p : Nat}
         HodgeStatement.hodgeComponent X (2 * p) p p := 
   Problems.Hodge.clayHodgeFaithful_hypothesis_vacuous_of_subsingleton X
 
+/-! ### What survives at meets -/
+
+theorem faithful_complexify_inf {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d) (k : Nat)
+    (H1 H2 : Submodule Rat (HodgeStatement.BettiQ X.topCat k)) :
+    HodgeStatement.complexify (H1 ⊓ H2) <=
+      HodgeStatement.complexify H1 ⊓ HodgeStatement.complexify H2 := 
+  Problems.Hodge.clayHodgeFaithful_complexify_inf X k H1 H2
+
+theorem faithful_geometric_inf {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    {k c : Nat} {H H' : Submodule Rat (HodgeStatement.BettiQ X.topCat k)}
+    (h : HodgeStatement.HasGeometricConiveau X k c H) :
+    HodgeStatement.HasGeometricConiveau X k c (H ⊓ H') := 
+  Problems.Hodge.clayHodgeFaithful_geometric_inf X h
+
 end Tests.Hodge.FaithfulRegistry
