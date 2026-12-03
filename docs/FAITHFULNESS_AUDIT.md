@@ -76,3 +76,32 @@ git clone --depth 1 https://github.com/hodge-computer/statement
 # extract (def|theorem|lemma|abbrev|structure|instance) + name, then diff the name sets per module,
 # and compare the type text of each shared name up to ':=' / ':= by'
 ```
+
+## Cluster verification, with what it does and does not establish
+
+The ProofMesh verifier can elaborate against the ported library, which is not obvious a priori: it
+runs `lake env lean` in a project that must already have `Vendored/` in its search path.  Two tasks
+establish it, and the second is the one with content.
+
+| task | statement | proof shape | verify | submit |
+| :-- | :-- | :-- | :-- | :-- |
+| `hodge_complexify_bot2` | `complexify ⊥ = ⊥` | `unfold; simp` | ok, 13000 ms | ok, 12500 ms |
+| `hodge_complexify_sup` | `complexify (H₁ ⊔ H₂) = complexify H₁ ⊔ complexify H₂` | elementwise span lemma | ok, 13875 ms | ok, 13547 ms |
+
+The second matters because that statement is the one that took **seven** failed local attempts:
+`Submodule.coe_sup` gives the submodule SUM `↑H₁ + ↑H₂`, not the set union, so the join of
+complexifications does not follow from `Set.image_union` (see `ConiveauLattice`'s docstring).  Verifying
+it on the cluster is therefore evidence that a non-mechanical proof against the ported library is
+accepted there, not merely a tactic that closes by definition.
+
+**What this does not establish.**  That any division of labour occurred: one agent wrote the proof and
+submitted it, and the cluster compiled it.  The value is a *second* compiler, and that is all I claim.
+The merged artifact also wraps the frozen statement in a generated contract-checking binder
+(`proofMeshRootFrozenContract`); that wrapper is bookkeeping, and the direct statement was re-checked
+with `lake env lean` on its own.
+
+**A module that was written and deleted.**  I first committed the cluster-verified theorem as
+\`Vendored/Hodge/ClusterVerified.lean\`, then removed it: it restated `complexify_sup` and repeated the
+same proof, so its only effect would have been to raise the theorem count without adding content.
+That is the failure mode this document exists to catch, applied to my own work.  The evidence is
+recorded here instead, where it belongs.
