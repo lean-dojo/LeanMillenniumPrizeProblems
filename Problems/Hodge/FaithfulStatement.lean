@@ -12,6 +12,7 @@ public import Vendored.Hodge.HodgeComponentBasic
 public import Vendored.Hodge.ConiveauAsymmetry
 public import Vendored.Hodge.VacuityAudit
 public import Vendored.Hodge.ConiveauMeet
+public import Vendored.Hodge.HodgeComponentVanishing
 
 /-!
 # The faithful Hodge statement, in the repository's namespace
@@ -262,5 +263,20 @@ theorem clayHodgeFaithful_geometric_inf {N d : Nat} (X : SmoothProjectiveVariety
     {H H' : Submodule Rat (BettiQ X.topCat k)} (h : HasGeometricConiveau X k c H) :
     HasGeometricConiveau X k c (H ⊓ H') := 
   hasGeometricConiveau_inf X h
+
+/-- **Hodge components vanish outside the geometric range.**  For `p > d` the `(p,q)` component is
+`bottom`, given the holomorphic Poincare lemma.  This is the geometric boundary on the Hodge diamond. -/
+theorem clayHodgeFaithful_component_bot_of_gt {N d : Nat} (X : SmoothProjectiveVariety N d) (k : Nat)
+    {p q : Nat} (hp : d < p) [QuasiIso (constToHolDeRham X)] :
+    hodgeComponent X k p q = (⊥ : Submodule Complex (BettiC X.topCat (k : Int))) := 
+  hodgeComponent_eq_bot_of_gt X k hp
+
+/-- Every summand of the coniveau sup vanishes outside the range, so the sup is effectively finite.
+Only indices with `k - d <= p <= d` can contribute. -/
+theorem clayHodgeFaithful_summand_bot_of_out_of_range {N d : Nat}
+    (X : SmoothProjectiveVariety N d) (k : Nat) (H : Submodule Rat (BettiQ X.topCat k))
+    (p : Fin (k + 1)) (hout : d < p.1 ∨ d < k - p.1) [QuasiIso (constToHolDeRham X)] :
+    complexify H ⊓ hodgeComponent X k p.1 (k - p.1) = ⊥ := 
+  hasHodgeConiveau_summand_eq_bot_of_out_of_range X k H p hout
 
 end Problems.Hodge
