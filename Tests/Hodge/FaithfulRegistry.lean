@@ -1,0 +1,107 @@
+import Problems.Registry
+import Problems.Hodge.FaithfulStatement
+
+/-!
+# The faithful Hodge statement is registered, and is not the axiomatic one
+
+`Problems/Registry.lean` now carries two Hodge entries:
+
+* `hodge_conjecture` — the axiomatic interface `MillenniumHodge.ClayHodge`, constrained by the
+  257 theorems in `Tests/Hodge/*.lean`;
+* `hodge_conjecture_faithful` — `Problems.Hodge.clayHodgeFaithful`, i.e.
+  `HodgeStatement.OrdinaryHodgeConjecture`.
+
+The two are **not linked**: a proof of one says nothing about the other.  This file records that
+separation as machine-checked facts rather than as prose, so that a future change which silently
+merges them fails the build.
+
+Note the counting method: `ClayProblem` carries a `Prop` field, so it has no `DecidableEq` and
+`decide` cannot run on it directly.  Membership and distinctness are therefore checked through
+`ClayProblem.short_name`, which is a `String`; the bridge from the short-name list to the entry list
+is the `rfl` equality `registry_short_names` below.
+
+Nothing here proves the Hodge conjecture.  What is checked is that the registered faithful statement
+is a genuine proposition with no free data, that its non-vacuity witnesses are available, and that the
+registry lists both entries with the counts it claims.
+-/
+
+namespace Tests.Hodge.FaithfulRegistry
+
+open MillenniumProblems
+
+/-! ### The registry lists both entries -/
+
+/-- The registry's short names, computed definitionally.  This is the bridge that lets the
+`String`-valued checks below speak about the `ClayProblem` entries. -/
+theorem registry_short_names :
+    (all_problems.map ClayProblem.short_name) =
+      ["P vs NP", "Riemann", "Navier-Stokes", "Hodge", "Hodge (faithful)",
+        "Birch-Swinnerton-Dyer", "Yang-Mills", "Poincare"] := rfl
+
+theorem faithful_entry_is_registered :
+    "Hodge (faithful)" ∈ all_problems.map ClayProblem.short_name := by
+  rw [registry_short_names]
+  decide
+
+theorem axiomatic_entry_is_registered :
+    "Hodge" ∈ all_problems.map ClayProblem.short_name := by
+  rw [registry_short_names]
+  decide
+
+/-- The two Hodge entries are separate: their short names differ, and the short name is a field of
+the structure, so the entries themselves differ. -/
+theorem the_two_entries_have_different_short_names :
+    hodge_conjecture_faithful.short_name ≠ hodge_conjecture.short_name := by
+  rw [show hodge_conjecture_faithful.short_name = "Hodge (faithful)" from rfl,
+      show hodge_conjecture.short_name = "Hodge" from rfl]
+  decide
+
+theorem the_two_entries_are_distinct :
+    hodge_conjecture_faithful ≠ hodge_conjecture := by
+  intro h
+  exact the_two_entries_have_different_short_names (congrArg ClayProblem.short_name h)
+
+theorem registry_lists_eight_entries : all_problems.length = 8 :=
+  all_problems.length_eq
+
+/-! ### The faithful entry tracks the construction-based statement -/
+
+theorem faithful_entry_status :
+    hodge_conjecture_faithful.status = ProblemStatus.open_problem := rfl
+
+/-- The faithful entry's statement **is** the construction-based proposition, definitionally, not a
+copy of it. -/
+theorem faithful_entry_statement_is_the_construction :
+    hodge_conjecture_faithful.statement = Problems.Hodge.clayHodgeFaithful := rfl
+
+/-- And `Problems.Hodge.clayHodgeFaithful` is `HodgeStatement.OrdinaryHodgeConjecture` by
+definition. -/
+theorem faithful_statement_is_the_classical_one :
+    (Problems.Hodge.clayHodgeFaithful : Prop) = HodgeStatement.OrdinaryHodgeConjecture := rfl
+
+/-- The generalized form, of which the classical one is a specialization. -/
+theorem faithful_generalized_form :
+    (Problems.Hodge.grothendieckHodgeFaithful : Prop) =
+      HodgeStatement.GeneralizedHodgeConjecture := rfl
+
+/-! ### The faithful statement is non-vacuous
+
+These are the upstream non-vacuity checks, re-exported.  They are what distinguishes the faithful
+entry from the axiomatic one: the axiomatic statement's non-vacuity is still an open question
+(`Tests/Hodge/VacuityAudit.lean`), whereas here the filtration structure is proved. -/
+
+theorem faithful_filtration_is_decreasing :
+    ∀ {N d : ℕ} (X : HodgeStatement.SmoothProjectiveVariety N d) (k p q : ℕ), p ≤ q →
+      HodgeStatement.hodgeFiltration X k q ≤ HodgeStatement.hodgeFiltration X k p :=
+  fun X k p q hpq => Problems.Hodge.clayHodgeFaithful_filtration_antitone X k p q hpq
+
+theorem faithful_filtration_starts_at_top :
+    ∀ {N d : ℕ} (X : HodgeStatement.SmoothProjectiveVariety N d) (k : ℕ),
+      HodgeStatement.hodgeFiltration X k 0 = ⊤ :=
+  fun X k => Problems.Hodge.clayHodgeFaithful_filtration_zero X k
+
+theorem faithful_variety_hierarchy_inhabited :
+    HodgeStatement.zariskiDim (Set.univ : Set (HodgeStatement.CP 0)) = 0 :=
+  Problems.Hodge.clayHodgeFaithful_cp0_dim
+
+end Tests.Hodge.FaithfulRegistry
