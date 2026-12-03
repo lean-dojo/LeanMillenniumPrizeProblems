@@ -144,6 +144,26 @@ properties.
   not a completed repair**: the summand can still be a proper subspace of the wrong size, and nothing
   in these files forces `dim H^{p,p} = h^{p,p}`.
 
+  **A degree-zero caveat on the rational form.**  Applying `RatProper` at `p = 0` is wrong, and
+  `Tests/Hodge/RepairDegreeZeroFix.lean` proves it: a faithful Hodge decomposition has
+  `H^{0,0} = H^0`, so `hodge_class 0` is the whole rational cohomology and the strict inequality reads
+  `dim = dim < dim`.  `repair_all_degrees_incompatible_with_full_h_zero` shows an anchor quantified
+  over all degrees is then satisfied by nothing -- a repair conjoined over every degree is empty on
+  exactly the geometry it is meant to describe.  The corrected repair predicate exempts `p = 0`
+  (`RepairedQuantifier.IsRepaired`), and degree zero is not conjectural content anyway: degree-zero
+  cycles are proved to span `H^0` for every canonical realization.
+
+  **The repaired statement.**  `Tests/Hodge/RepairedQuantifier.lean` applies the corrected anchor at
+  the quantified level, where the defect lives:
+
+      IsRepaired R  :=  R.IsCanonical  ∧  (∀ X p ≠ 0, RatProper (R.data X) p)
+
+  `clayHodge_implies_repaired` shows the repair preserves the forward implication (a repair that lost
+  it would be a different conjecture); `not_repaired_all_inflations` shows it still excludes every
+  inflated package, so `ClayOverstrength`'s derivation step is blocked
+  (`inflation_escape_blocked`).  And `repaired_vacuous_if_empty` states the limit plainly: the repair
+  **adds** an inhabitance obligation rather than discharging it.
+
   **Open gap (inhabitance).** `ClayHodge` quantifies over `IsCanonical` realizations; an empty class
   would make it vacuously true again. `Tests/Hodge/VacuityAudit.lean` proves the conditional
   (`clay_hodge_vacuous_of_no_canonical`) and `Tests/Hodge/VacuityObstruction.lean` proves a canonical
