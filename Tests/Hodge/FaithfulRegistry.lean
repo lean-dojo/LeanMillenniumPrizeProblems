@@ -245,4 +245,31 @@ theorem faithful_geometric_of_le {N d : Nat} (X : HodgeStatement.SmoothProjectiv
     HodgeStatement.HasGeometricConiveau X k c H' := 
   Problems.Hodge.clayHodgeFaithful_geometric_of_le X hle h
 
+theorem faithful_geometric_sup {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    {k c : Nat} {H H' : Submodule Rat (HodgeStatement.BettiQ X.topCat k)}
+    (Z : Set (HodgeStatement.CP N))
+    (hZ : @IsClosed (HodgeStatement.CP N) (HodgeStatement.zariskiTopology N) Z)
+    (hZX : Z <= X.carrier)
+    (hdim : HodgeStatement.zariskiDim Z + (c : WithBot ENat) <= (d : WithBot ENat))
+    (hH : H <= LinearMap.ker (HodgeStatement.bettiQRestrict X.topCat (X.complOpen Z hZ) k))
+    (hH' : H' <= LinearMap.ker (HodgeStatement.bettiQRestrict X.topCat (X.complOpen Z hZ) k)) :
+    HodgeStatement.HasGeometricConiveau X k c (H ⊔ H') := 
+  Problems.Hodge.clayHodgeFaithful_geometric_sup X Z hZ hZX hdim hH hH'
+
+theorem faithful_substructure_sup {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d)
+    (k : Nat) {H H' : Submodule Rat (HodgeStatement.BettiQ X.topCat k)}
+    (h : HodgeStatement.IsHodgeSubstructure X k H)
+    (h' : HodgeStatement.IsHodgeSubstructure X k H') :
+    HodgeStatement.IsHodgeSubstructure X k (H ⊔ H') := 
+  Problems.Hodge.clayHodgeFaithful_substructure_sup X k h h'
+
+/-- The `k < c` case is closed, conditionally on the injectivity obligation, and the obligation is a
+real statement (not `True`) so its absence is visible. -/
+theorem faithful_of_lt {N d : Nat} (X : HodgeStatement.SmoothProjectiveVariety N d) {k c : Nat}
+    (hc : k < c) (hinj : Problems.Hodge.clayHodgeFaithful_injectivity_obligation)
+    (H : Submodule Rat (HodgeStatement.BettiQ X.topCat k))
+    (h : HodgeStatement.HasHodgeConiveau X k c H) :
+    HodgeStatement.HasGeometricConiveau X k c H := 
+  Problems.Hodge.clayHodgeFaithful_of_lt X hc hinj H h
+
 end Tests.Hodge.FaithfulRegistry
