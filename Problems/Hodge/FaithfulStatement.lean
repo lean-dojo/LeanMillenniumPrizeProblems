@@ -17,6 +17,7 @@ public import Vendored.Hodge.ConiveauAsymmetry
 public import Vendored.Hodge.VacuityAudit
 public import Vendored.Hodge.ConiveauMeet
 public import Vendored.Hodge.HodgeComponentVanishing
+public import Vendored.Hodge.ConiveauUnconditional
 
 /-!
 # The faithful Hodge statement, in the repository's namespace
@@ -225,19 +226,31 @@ theorem clayHodgeFaithful_substructure_sup {N d : Nat} (X : SmoothProjectiveVari
     IsHodgeSubstructure X k (H ⊔ H') := 
   isHodgeSubstructure_sup X k h h'
 
-/-- **Beyond the degree, the conjecture holds given the injectivity obligation.**  For `k < c` the
-hypothesis pins `complexify H` to `bottom`; the obligation turns that into `H = bottom`, and `bottom`
-has geometric coniveau `>= c` unconditionally.  So outside `c <= k` nothing is left open. -/
+/-- **Beyond the degree, the conjecture holds given the injectivity hypothesis.**
+
+Kept for continuity with earlier versions of this file, which could only state the result this way.
+`clayHodgeFaithful_out_of_degree` below is the same conclusion with the hypothesis discharged, so
+prefer that one; this theorem is true but strictly weaker. -/
 theorem clayHodgeFaithful_of_lt {N d : Nat} (X : SmoothProjectiveVariety N d) {k c : Nat}
     (hc : k < c) (hinj : bettiToComplex_injective_obligation)
     (H : Submodule Rat (BettiQ X.topCat k)) (h : HasHodgeConiveau X k c H) :
     HasGeometricConiveau X k c H := 
   generalizedHodgeConjecture_of_lt X hc hinj H h
 
-/-- The obligation the `k < c` case rests on: complexification is injective.  True in mathematics,
-not available in this port.  Exposed so its absence is visible rather than assumed. -/
+/-- The former injectivity obligation: complexification of a rational subspace is injective.
+
+This was recorded as an unproved obligation in earlier versions.  It is now a **theorem**
+(`HodgeStatement.bettiToComplex_injective_obligation_proved`), because a `Rat`-linear retraction of
+`C -> Q` exists -- `Q` is a division ring, so every injective `Q`-linear map has a left inverse, and
+the retraction only needs to be additive.  The definition is retained as the exact `Prop` that was
+discharged, not as an open assumption. -/
 def clayHodgeFaithful_injectivity_obligation : Prop := 
   bettiToComplex_injective_obligation
+
+/-- The discharge: the former obligation holds. -/
+theorem clayHodgeFaithful_injectivity_obligation_holds :
+    clayHodgeFaithful_injectivity_obligation := 
+  bettiToComplex_injective_obligation_proved
 
 /-- **The hypothesis is automatically satisfied when the cohomology of that degree is trivial.**
 This is a vacuity audit, not a proof: it shows where the statement's content comes from, and that
@@ -353,5 +366,19 @@ theorem clayHodgeFaithful_span_singleton_le {N d k p q : Nat} (X : SmoothProject
     (h : bettiToComplex X.topCat k a ∈ hodgeComponent X k p q) :
     complexify (Submodule.span Rat {a}) ≤ hodgeComponent X k p q := 
   complexify_span_singleton_le X a h
+
+/-- **Coefficient extension is injective, so a rational subspace vanishes iff its
+complexification does.**  Previously this direction was a named obligation in this repository;
+it is now a theorem, so the `k < c` case of the coniveau comparison carries no hypothesis. -/
+theorem clayHodgeFaithful_complexify_eq_bot_iff {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (k : Nat) (H : Submodule Rat (BettiQ X.topCat k)) :
+    complexify H = ⊥ ↔ H = ⊥ := 
+  complexify_eq_bot_iff H
+
+/-- **Beyond the cohomological degree the conjecture holds, with no remaining hypothesis.** -/
+theorem clayHodgeFaithful_out_of_degree {N d : Nat} (X : SmoothProjectiveVariety N d) {k c : Nat}
+    (hc : k < c) (H : Submodule Rat (BettiQ X.topCat k))
+    (h : HasHodgeConiveau X k c H) : HasGeometricConiveau X k c H := 
+  generalizedHodgeConjecture_of_lt_unconditional X hc H h
 
 end Problems.Hodge
