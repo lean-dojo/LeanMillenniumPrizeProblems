@@ -1,0 +1,130 @@
+# Final state: what this PR establishes, and what it does not
+
+Written at the end of the work, from measurements rather than memory. Every number below was produced
+by the command shown, in the state committed as the tip of `hodge-statement-repair`.
+
+## Measurements
+
+```
+lake +v4.31.0 build                    -> Build completed successfully (4539 jobs), exit 0
+grep -rn sorryAx Vendored/ Problems/Hodge/ Tests/Hodge/   -> 0
+grep -rn '^ *sorry'  Vendored/ Problems/Hodge/ Tests/Hodge/ -> 1  (docstring prose, see below)
+find Vendored -name '*.lean' | wc -l                      -> 24
+grep -c '^theorem ' Tests/Hodge/FaithfulRegistry.lean      -> 47
+#eval all_problems.length                                 -> 8
+#eval hodge_conjecture.status                             -> open_problem
+#eval hodge_conjecture_faithful.status                    -> open_problem
+```
+
+The single `sorry` match is line 1310 of `Problems/Hodge/Millennium.lean`, inside a docstring that
+quotes the *removed* placeholder theorem. It is not code.
+
+## The three defects of the September 2026 review
+
+1. **Vacuity (PR #9).** `points` was required in bijection with the whole hom-set `Spec ℂ ⟶ X`, which
+   forced every variety point-free, making `ClayHodge` true by logic.  Repaired by using sections of
+   the structure morphism.  Evidence: `Tests/Hodge/StatementIsVacuous.lean` now produces a genuine
+   inhabitant; `Probes/Hodge/OldVacuityRoute.lean` records that the old argument's first step no longer
+   type-checks.
+
+2. **Free cycle-class data.** Rewarding `cycle_class` by zero preserved all canonical anchors.  Repaired
+   by `cycle_class_nontrivial`, `fundamental_class_nontrivial` and `hodge_summands_disjoint` in
+   `IsCanonical`.  Evidence: `Tests/Hodge/CycleClassUnconstrained.lean`,
+   `Tests/Hodge/FundamentalClassSharpening.lean`, `Tests/Hodge/MaximalHodgeBlocked.lean`.
+
+3. **A third defect the existing tests missed** is addressed by the separate, non-parametric entry point
+   described next.
+
+## A second statement that is *not* parametric in data
+
+`Problems/Hodge/FaithfulStatement.lean` states the conjecture over `SmoothProjectiveVariety N d` — a
+closed subset of `ℂℙ^N` with smoothness data — with cohomology derived from sheaf hypercohomology on
+Mathlib's `TopCat` and the derived category of `AbSheaf`, and the Hodge filtration from the holomorphic
+de Rham complex.  No field of a data record is free.
+
+The two registry entries are deliberately **not linked**: the old interface is provably stronger than
+the conjecture (`clayHodge_iff_full_span_all`), so they are different statements.  The separation is
+pinned by `Tests/Hodge/FaithfulRegistry.lean` and shown refutable in form by
+`Tests/Hodge/FaithfulRegistryNegControl.lean`.
+
+## The statement's own properties, all machine-checked
+
+```
+# print axioms on each of the following -> [propext, Classical.choice, Quot.sound]
+```
+
+| theorem | content |
+| :-- | :-- |
+| `hasHodgeConiveau_two_mul_iff` | at `(2p,p)`, the hypothesis is **equivalent** to `complexify H ≤ H^{p,p}` — the textbook condition. Both directions. |
+| `ordinaryHodgeConjecture_iff_coniveauForm` | the two natural wordings of the ordinary conjecture are equivalent, so its meaning does not depend on which description of a Hodge class is used. |
+| `hasHodgeConiveau_antitone` / `_sup` | antitone in the coniveau, closed under joins — i.e. the family is nested and join-closed, so a coniveau filtration is definable. |
+| `hasGeometricConiveau_of_le` / `_inf` | the geometric side is a genuine down-set of the subspace lattice. |
+| `hasHodgeConiveau_max_degree` | at maximal coniveau the subspace is pure of type `(k,0)`. |
+| `hodgeComponent_eq_bot_of_gt` | `H^{p,q} = ⊥` for `p > d`, given the holomorphic Poincaré lemma. |
+| `hodgeConjecture_holds_for_cycleClasses` | **the easy direction of the Hodge conjecture, proved** — verified, not assumed, on algebraic classes. |
+| `complexify_span_singleton_le` | one class in `H^{p,q}` bounds the line it spans, making single-class and subspace readings interchangeable at component level. |
+| `hasHodgeConiveau_of_complexify_eq_bot` | a vanishing complexification buys every coniveau — so the hypothesis is spanned by complexification being nonzero. |
+| `complOpen_carrier_eq_bot` | the complement of the whole variety is the empty open, reducing the coniveau-zero gap to a statement about `⊥`. |
+
+## Faithfulness to the upstream baseline
+
+`docs/FAITHFULNESS_AUDIT.md` records a machine comparison against
+`github.com/hodge-computer/statement` at `f65f5af`: **0 upstream declarations missing, 0 signature
+differences across 190 shared declarations**, with snapshot drift disclosed (upstream is Lean 4.36 /
+Mathlib `fc4f59e`, this repository is 4.31) and every added declaration listed as a v4.31 workaround.
+
+## Cluster verification
+
+Two ProofMesh tasks, both `compiler_checked=true`:
+
+| task | statement | verify / submit |
+| :-- | :-- | :-- |
+| `hodge_complexify_bot2` | `complexify ⊥ = ⊥` | ok / ok |
+| `hodge_complexify_sup` | `complexify (H₁ ⊔ H₂) = complexify H₁ ⊔ complexify H₂` | ok, 13875 ms / ok, 13547 ms |
+
+The second is the statement that took seven failed local attempts (the `Submodule.coe_sup` SUM-vs-UNION
+trap), so the cluster is shown to accept a non-mechanical proof against the ported library.  A
+same-shape false statement was rejected by Lean.
+
+**Not claimed:** that any division of labour occurred.  One agent wrote the proofs; the cluster compiled
+them.  The value established is a second compiler.
+
+## The five gaps, each named as a first-class `Prop`
+
+None is a proof in disguise, and none is stated over a hypothetical object in a way that would make it
+vacuously true.
+
+| obligation | what it would need |
+| :-- | :-- |
+| `bettiQ_nontrivial_obligation` | a nonzero cohomology class for some concrete `X` |
+| `bettiToComplex_injective_obligation` | injectivity of `H^k(X,ℚ) → H^k(X,ℂ)`; a splitting needs a ring hom `ℂ → ℚ`, and none exists |
+| `restriction_from_empty_is_zero_obligation` | `freeZ X ⊥` a zero object: needs the sheafification limit over the empty cover |
+| `hodgeConiveau_to_component_obligation` | superseded — this one was CLOSED by `hasHodgeConiveau_two_mul_iff` |
+| the geometric Gysin class | cup-product pairing, proper pushforward, cycle-class construction on Betti cohomology |
+
+## The three things most likely to be believed wrongly
+
+1. **The cycle-class map is pinned only as far as the statements need.**  `zero_satisfies_class_properties`
+   shows the two class properties do not determine it, and `CycleClassLinear` strengthens that: with the
+   cycle types and supports fixed, admissible maps are closed under addition and `ℚ`-scaling, so the
+   admissible set is either `{0}` or contains a whole line, and no scalar argument can pick out the
+   geometric class.  Pinning it needs a condition of a different kind, not another constraint of the
+   same shape.
+
+2. **The hypothesis is vacuous when the cohomology of that degree is trivial.**
+   `ordinaryConjecture_hypothesis_trivial_of_subsingleton` proves it.  The statement is not
+   vacuously *true* — the conclusion still needs a closed `Z` of codimension `p` — but its non-vacuity
+   rests on `BettiQ` being nontrivial, which no theorem here establishes.
+
+3. **Several theorems are conditional on standard-but-absent mathematics.**  `hodgeComponent_eq_bot_of_gt`
+   needs the holomorphic Poincaré lemma; the `k < c` case needs injectivity of `bettiToComplex`.  Both
+   conditions appear in the signatures rather than being assumed silently.
+
+## Honest summary
+
+The statement is now mathematically faithful in the sense that its hypothesis is the textbook one
+(both directions proved), its wording is independent of how a Hodge class is described, its instances
+form a nested join-closed family, the easy direction holds on algebraic classes, and its ported
+support matches the upstream baseline declaration-by-declaration.  It is **not** proved, its
+cycle-class map is not determined geometrically, and five concrete gaps are named with the
+infrastructure each would require.
