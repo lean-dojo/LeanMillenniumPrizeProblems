@@ -418,4 +418,8 @@ theorem faithful_single_class_iff {N d p : Nat}
         HodgeStatement.hodgeComponent X (2 * p) p p := 
   Problems.Hodge.clayHodgeFaithful_single_class_iff X a
 
+theorem faithful_coniveau_bridge_holds :
+    HodgeStatement.hodgeConiveau_to_component_obligation := 
+  Problems.Hodge.clayHodgeFaithful_coniveau_bridge_holds
+
 end Tests.Hodge.FaithfulRegistry
