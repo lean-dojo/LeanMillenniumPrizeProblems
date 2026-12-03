@@ -10,6 +10,7 @@ public import Vendored.Hodge.CycleClassPinned
 public import Vendored.Hodge.CycleClassLinear
 public import Vendored.Hodge.ConiveauVanishingComplexify
 public import Vendored.Hodge.EmptyComplement
+public import Vendored.Hodge.SpanSingleton
 public import Vendored.Hodge.ConiveauLattice
 public import Vendored.Hodge.HodgeComponentBasic
 public import Vendored.Hodge.ConiveauAsymmetry
@@ -343,5 +344,14 @@ theorem clayHodgeFaithful_emptyComplement_of_empty
     (h : clayHodgeFaithful_emptyRestriction_obligation) :
     empty_complement_restriction_is_zero := 
   empty_complement_restriction_of_empty_restriction h
+
+/-- **One class in a Hodge component bounds the line it spans.**  If `bettiToComplex a` lies in
+`H^{p,q}`, then the complexification of the line `Rat . a` is contained in `H^{p,q}`.  This makes the
+single-class and subspace readings of the conclusion interchangeable. -/
+theorem clayHodgeFaithful_span_singleton_le {N d k p q : Nat} (X : SmoothProjectiveVariety N d)
+    (a : BettiQ X.topCat k)
+    (h : bettiToComplex X.topCat k a ∈ hodgeComponent X k p q) :
+    complexify (Submodule.span Rat {a}) ≤ hodgeComponent X k p q := 
+  complexify_span_singleton_le X a h
 
 end Problems.Hodge
