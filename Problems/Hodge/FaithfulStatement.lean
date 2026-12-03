@@ -7,6 +7,7 @@ public import Vendored.Hodge.ConiveauMono
 public import Vendored.Hodge.ConiveauTextbook
 public import Vendored.Hodge.OrdinaryForms
 public import Vendored.Hodge.CycleClassPinned
+public import Vendored.Hodge.CycleClassLinear
 public import Vendored.Hodge.ConiveauLattice
 public import Vendored.Hodge.HodgeComponentBasic
 public import Vendored.Hodge.ConiveauAsymmetry
@@ -278,5 +279,34 @@ theorem clayHodgeFaithful_summand_bot_of_out_of_range {N d : Nat}
     (p : Fin (k + 1)) (hout : d < p.1 ∨ d < k - p.1) [QuasiIso (constToHolDeRham X)] :
     complexify H ⊓ hodgeComponent X k p.1 (k - p.1) = ⊥ := 
   hasHodgeConiveau_summand_eq_bot_of_out_of_range X k H p hout
+
+/-! ### The admissible cycle-class maps are closed under linear combinations -/
+
+/-- **The two class properties cannot pin the map by any scalar argument.**  With the cycle types and
+supports fixed, admissible maps are closed under addition and `ℚ`-scaling, and the zero map is
+admissible.  So the admissible set is either `{0}` or contains a whole line -- and nothing of this shape
+can select the geometric Gysin class. -/
+theorem clayHodgeFaithful_admissible_closed {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (Cycle : Nat -> Type) (support : forall p : Nat, Cycle p -> Set (CP N))
+    (hclosed : forall p (Z : Cycle p), @IsClosed (CP N) (zariskiTopology N) (support p Z))
+    (cl1 cl2 : forall p : Nat, Cycle p -> BettiQ X.topCat ((2 * p : Nat) : Int))
+    (h1 : IsAdmissibleCycleClassMap Cycle support hclosed cl1)
+    (h2 : IsAdmissibleCycleClassMap Cycle support hclosed cl2) :
+    IsAdmissibleCycleClassMap Cycle support hclosed (fun p Z => cl1 p Z + cl2 p Z) := 
+  isAdmissible_add (X := X) Cycle support hclosed h1 h2
+
+theorem clayHodgeFaithful_admissible_smul {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (Cycle : Nat -> Type) (support : forall p : Nat, Cycle p -> Set (CP N))
+    (hclosed : forall p (Z : Cycle p), @IsClosed (CP N) (zariskiTopology N) (support p Z))
+    (q : Rat) (cl : forall p : Nat, Cycle p -> BettiQ X.topCat ((2 * p : Nat) : Int))
+    (h : IsAdmissibleCycleClassMap (X := X) Cycle support hclosed cl) :
+    IsAdmissibleCycleClassMap (X := X) Cycle support hclosed (fun p Z => q • cl p Z) := 
+  isAdmissible_smul (X := X) Cycle support hclosed q h
+
+theorem clayHodgeFaithful_admissible_zero {N d : Nat} (X : SmoothProjectiveVariety N d)
+    (Cycle : Nat -> Type) (support : forall p : Nat, Cycle p -> Set (CP N))
+    (hclosed : forall p (Z : Cycle p), @IsClosed (CP N) (zariskiTopology N) (support p Z)) :
+    IsAdmissibleCycleClassMap (X := X) Cycle support hclosed (fun _ _ => 0) := 
+  isAdmissible_zero (X := X) Cycle support hclosed
 
 end Problems.Hodge
