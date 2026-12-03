@@ -1,0 +1,71 @@
+module
+
+public import Vendored.Hodge.Statement
+public import Vendored.Hodge.SanityChecks
+
+/-!
+# The faithful Hodge statement, in the repository's namespace
+
+This module is the **production entry point** for the faithful formalization. It does not restate
+anything: it re-exports `Vendored.Hodge.Statement` and `Vendored.Hodge.SanityChecks`, which together
+re-base the Apache-2.0 formalization of `hodge-computer/statement` (commit `f65f5af`) onto this
+repository's pinned Mathlib v4.31.0.
+
+The contrast with `Problems.Hodge.Millennium.ClayHodge` is the point of this repository's Hodge
+repair, so it is worth stating plainly:
+
+| | `MillenniumHodge.ClayHodge` | `HodgeStatement.OrdinaryHodgeConjecture` |
+|---|---|---|
+| Cohomology | a **field** `cohomology_q` of a `HodgeData` record | derived-sheaf cohomology of `ℚ_{X^an}` |
+| Hodge summands | a **field** `hodge_subspace` | `F^p ∩ \overline{F^q}`, `F` from the holomorphic de Rham complex |
+| Cycle classes | a **field** `cycle_class` | Grothendieck's excision condition, no cycle-class map at all |
+| Varieties | an abstract structure over `Spec ℂ` | `SmoothProjectiveVariety N d`, closed subvarieties of `ℂℙ^N` |
+| Free data | seven `IsCanonical` axioms | none |
+
+The first column is the interface that `Tests/Hodge/*.lean` constrains, and whose defects the earlier
+rounds documented and repaired.  The second column is a genuine mathematical proposition.
+
+**Nothing here is proved.**  `OrdinaryHodgeConjecture` is open; what this module establishes is that
+the proposition which is open is the right one, and that it is non-vacuous
+(`HodgeStatement.hodgeFiltration_antitone`, `..._zero`, `hasHodgeConiveau_zero_iff`,
+`hasGeometricConiveau_bot`, `zariskiDim_cp0`, all with standard axioms only).
+-/
+
+@[expose] public section
+
+namespace Problems.Hodge
+
+open HodgeStatement
+
+/-- The classical Hodge conjecture, faithfully stated: for every smooth projective complex variety
+`X ⊆ ℂℙ^N` of pure dimension `d`, every `p`, and every rational `α ∈ H^{2p}(X^an, ℚ)` whose
+complexification lies in `H^{p,p}(X^an)`, there is a Zariski-closed `Z ⊆ X` of codimension `≥ p`
+such that `α` restricts to zero on `X^an \ Z`. -/
+abbrev clayHodgeFaithful : Prop := OrdinaryHodgeConjecture
+
+/-- Grothendieck's amended general form, of which the classical statement is the `k = 2p`, `c = p`
+specialization. -/
+abbrev grothendieckHodgeFaithful : Prop := GeneralizedHodgeConjecture
+
+/-- The classical statement follows from the generalized one, inside Lean. -/
+theorem clayHodgeFaithful_of_grothendieck :
+    grothendieckHodgeFaithful → clayHodgeFaithful :=
+  ordinaryHodgeConjecture_of_generalizedHodgeConjecture
+
+/-- The faithful statement is not vacuous: the Hodge filtration is a decreasing filtration starting
+at the whole cohomology group. -/
+theorem clayHodgeFaithful_filtration_antitone {N d : ℕ} (X : SmoothProjectiveVariety N d) (k p q : ℕ)
+    (hpq : p ≤ q) : hodgeFiltration X k q ≤ hodgeFiltration X k p :=
+  hodgeFiltration_antitone X k hpq
+
+/-- The faithful statement is not vacuous: the Hodge filtration starts at `⊤`. -/
+theorem clayHodgeFaithful_filtration_zero {N d : ℕ} (X : SmoothProjectiveVariety N d) (k : ℕ) :
+    hodgeFiltration X k 0 = ⊤ :=
+  hodgeFiltration_zero X k
+
+/-- The faithful statement is not vacuous: `ℂℙ^0` is genuinely zero-dimensional in the Zariski
+topology, so the variety hierarchy is inhabited at `N = d = 0`. -/
+theorem clayHodgeFaithful_cp0_dim : zariskiDim (Set.univ : Set (CP 0)) = 0 :=
+  zariskiDim_cp0
+
+end Problems.Hodge
