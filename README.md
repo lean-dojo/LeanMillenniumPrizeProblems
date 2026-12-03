@@ -106,11 +106,15 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`; check with `#print
     properties, so nothing on their strength can claim the map is determined.  A Gysin class would
     need a cup-product pairing, proper pushforward and a cycle-class construction on Betti
     cohomology, none of which this repository has.
-  - The `k < c` case of the generalized conjecture is closed **conditionally** on
-    `bettiToComplex_injective_obligation`.  Injectivity of `H^k(X, ℚ) → H^k(X, ℂ)` is
-    true in mathematics (ℂ is flat over ℚ) but not available here, and cannot be derived:
-    `complexify H = span_ℂ (range of bettiToComplex)`, so it vanishing only forces every `bettiToComplex x`
-    to vanish, not `x`.  A splitting would need a ring homomorphism ℂ → ℚ, and there is none.
+  - The `k < c` case of the generalized conjecture is closed **unconditionally**
+    (`generalizedHodgeConjecture_of_lt_unconditional`).  Earlier versions of this repository
+    recorded it as conditional on `bettiToComplex_injective_obligation`, on the reasoning that
+    splitting `ℚ → ℂ` would need a ring homomorphism `ℂ → ℚ`.  That reasoning was wrong: what the
+    argument needs is a `ℚ`-**linear** left inverse, and `ℚ` being a division ring supplies one
+    (`LinearMap.exists_leftInverse_of_injective`).  The retraction only has to be additive, so it
+    makes `ℚ → ℂ` a split monomorphism of abelian groups; the sheaf-to-cohomology chain preserves
+    split monos, hence injectivity (`bettiToComplex_injective`, `complexify_eq_bot_iff`).
+    The corrected argument follows `hodge-computer/statement` PR #1, which proves it on 4.36.
   - The hypothesis is **vacuous when the cohomology of that degree is trivial**
     (`ordinaryConjecture_hypothesis_trivial_of_subsingleton`): if `BettiQ X (2p)` is a subsingleton then
     every class satisfies it.  So the statement's content rests on `BettiQ` being nontrivial, which is
