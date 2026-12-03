@@ -134,6 +134,36 @@ def main():
         numeral = {'TWO': 2, 'THREE': 3, 'FOUR': 4}
         check('FINAL_STATE closed-gap headline', numeral.get(headline.group(1).upper()), closed)
 
+    # The scope note states which half of the work is upstream and which is this branch. It
+    # hinges on two facts that must both hold, or the note is misleading:
+    #   (a) the branch adds exactly one new registry entry (the faithful statement);
+    #   (b) the parametric entry reads open_problem here, not statement_incomplete.
+    registry = read(os.path.join('Problems', 'Registry.lean'))
+    entries = re.findall(r'def ([a-z_]+) : ClayProblem where', registry)
+    faithful = [e for e in entries if 'faithful' in e]
+    print('%-46s %-16s %s' % ('registry entries total', 'claimed=8',
+        'actual=%d %s' % (len(entries), 'ok' if len(entries) == 8 else 'MISMATCH')))
+    if len(entries) != 8:
+        failures.append('registry entry count: claimed 8, actual %d' % len(entries))
+    print('%-46s %-16s %s' % ('registry faithful entries', 'claimed=1',
+        'actual=%d %s' % (len(faithful), 'ok' if len(faithful) == 1 else 'MISMATCH')))
+    if len(faithful) != 1:
+        failures.append('expected exactly one faithful registry entry, found %d' % len(faithful))
+
+    block = re.search(r'def hodge_conjecture : ClayProblem where(.+?)def hodge_conjecture_faithful',
+                      registry, re.S)
+    status = re.search(r'status := ProblemStatus\.([a-z_]+)', block.group(1)) if block else None
+    actual_status = status.group(1) if status else 'missing'
+    print('%-46s %-16s %s' % ('hodge_conjecture status', 'claimed=open_problem',
+        'actual=%s %s' % (actual_status,
+                          'ok' if actual_status == 'open_problem' else 'MISMATCH')))
+    if actual_status != 'open_problem':
+        failures.append('hodge_conjecture status is %s, FINAL_STATE claims open_problem'
+                        % actual_status)
+
+    if 'Scope note: which half of this PR' not in final_state:
+        failures.append('FINAL_STATE missing the scope note separating upstream repair from this PR')
+
     if failures:
         print()
         print('FAILURES (%d):' % len(failures))
