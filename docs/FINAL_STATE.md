@@ -10,7 +10,7 @@ lake +v4.31.0 build                    -> Build completed successfully (4542 job
 grep -rn sorryAx Vendored/ Problems/Hodge/ Tests/Hodge/   -> 0
 grep -rn '^ *sorry$' Vendored/ Problems/Hodge/ Tests/Hodge/ -> 0  (code-level)
 grep -rn '^ *sorry'  Vendored/ Problems/Hodge/ Tests/Hodge/ -> 1  (docstring prose, see below)
-find Vendored -name '*.lean' | wc -l                      -> 27   (5594 lines)
+find Vendored -name '*.lean' | wc -l                      -> 28   (5654 lines)
 grep -c '^theorem ' Tests/Hodge/FaithfulRegistry.lean      -> 52
 #eval all_problems.length                                 -> 8
 #eval hodge_conjecture.status                             -> open_problem
@@ -130,6 +130,22 @@ them.  The value established is a second compiler.
 TWO of the obligations below were closed after this file was first written: coefficient injectivity
 (previously believed to need a ring homomorphism `ℂ → ℚ`, which was wrong -- a `ℚ`-linear left inverse
 suffices) and the `(2p,p)` bridge.  The corrected reasoning follows `hodge-computer/statement` PR #1.
+
+
+## The empty-domain question, answered
+
+`Vendored/Hodge/DomainInhabited.lean` states what the rest of this work assumed:
+
+    Nonempty (SmoothProjectiveVariety 0 0)
+
+So both conjectures range over at least one variety.  Without it, "the statement is faithful" would
+be a claim about a statement quantifying over nothing -- the same shape as PR #9's defect, one level
+up.  The proof is one line (`⟨pointVariety⟩`), because `SanityChecks.pointVariety` and
+`SmoothProjectiveVariety.projectiveSpace` already existed; I built the instance by hand first and
+discarded it, recording that in the module docstring.
+
+**Not the same as non-vacuity of the hypothesis.**  A point has, if anything, trivial cohomology in
+positive degree, and the port computes neither way, so `bettiQ_nontrivial_obligation` stays open.
 
 ## The gaps, each named as a first-class `Prop` (TWO of the five are now closed)
 
