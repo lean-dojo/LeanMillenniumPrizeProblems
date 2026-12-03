@@ -410,4 +410,12 @@ theorem faithful_out_of_degree {N d k c : Nat}
     HodgeStatement.HasGeometricConiveau X k c H := 
   Problems.Hodge.clayHodgeFaithful_out_of_degree X hc H h
 
+theorem faithful_single_class_iff {N d p : Nat}
+    (X : HodgeStatement.SmoothProjectiveVariety N d)
+    (a : HodgeStatement.BettiQ X.topCat (2 * p)) :
+    HodgeStatement.HasHodgeConiveau X (2 * p) p (Submodule.span Rat {a}) ↔
+      HodgeStatement.bettiToComplex X.topCat ((2 * p : Nat) : Int) a ∈
+        HodgeStatement.hodgeComponent X (2 * p) p p := 
+  Problems.Hodge.clayHodgeFaithful_single_class_iff X a
+
 end Tests.Hodge.FaithfulRegistry
