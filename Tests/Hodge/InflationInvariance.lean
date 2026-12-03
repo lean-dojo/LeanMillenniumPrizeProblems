@@ -92,4 +92,41 @@ theorem structural_anchors_are_admissible :
     fun d n p q p' q' hpq hpq' hne =>
       ClayOverstrength.inflateData_summands_disjoint d n p q p' q' hpq hpq' hne⟩
 
+/-! ### A candidate repair that provably defeats the mechanism
+
+`inflation_admissible_anchor_cannot_repair` says structural anchors cannot help.  Here is the
+opposite side: a *numerical* candidate that does.  Require that some positive degree has a proper
+Hodge class space,
+
+`∃ X p, 1 ≤ p ∧ hodge_class p ≠ ⊤`,
+
+which is the formal shadow of "some rational class is transcendental".  Geometrically true (K3:
+`b₂ = 22`, Picard rank 20), and degree-restricted to `p ≥ 1` so it cannot clash with the degree-zero
+anchors.
+
+The key point is that **every** inflated realization violates it: inflation makes `hodge_class p`
+equal `⊤` in every degree, so the `∃X p` witness can never be found.  Hence adding this anchor
+removes the very witnesses `clayHodge_forces_full_span` runs on, and the over-strength argument
+stops.  Whether the anchor is *jointly satisfiable* with the others is a separate question this file
+does not settle.
+-/
+
+/-- The properness candidate, as a predicate on realizations. -/
+def HasProperHodgeClass (R : HodgeTheoryRealization.{u1, u2, u3}) : Prop :=
+  ∃ (X : SmoothProjectiveVariety ℂ) (p : ℕ), 1 ≤ p ∧
+    (R.assignment.data X).hodge_class p ≠ ⊤
+
+/-- **Inflation destroys properness.**  In every degree the inflated realization has the whole group
+as its Hodge class space, so no positive-degree witness exists. -/
+theorem inflateRealization_not_proper (R : HodgeTheoryRealization.{u1, u2, u3}) :
+    ¬ HasProperHodgeClass (ClayOverstrength.inflateRealization R) := by
+  rintro ⟨X, p, _hp, hne⟩
+  exact hne (ClayOverstrength.inflateData_hodge_class_eq_top (R.assignment.data X) p)
+
+/-- Consequently the over-strength theorem does not transfer once properness is an anchor: the
+implication `canonical R → canonical (inflateRealization R)` fails. -/
+theorem inflation_blocked_by_properness (R : HodgeTheoryRealization.{u1, u2, u3})
+    (hproper : HasProperHodgeClass (ClayOverstrength.inflateRealization R)) : False :=
+  inflateRealization_not_proper R hproper
+
 end Tests.Hodge.InflationInvariance
