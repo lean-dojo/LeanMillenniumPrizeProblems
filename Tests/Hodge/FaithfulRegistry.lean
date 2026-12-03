@@ -158,4 +158,20 @@ theorem faithful_component_of_coniveau {N d : Nat} (X : HodgeStatement.SmoothPro
     HodgeStatement.complexify H <= HodgeStatement.hodgeComponent X (2 * p) p p := 
   (Problems.Hodge.clayHodgeFaithful_component_iff X p H).1 h
 
+/-! ### The two wordings of the ordinary conjecture agree, checked from an importing module -/
+
+/-- The Clay statement's meaning does not depend on how a Hodge class is described. -/
+theorem faithful_forms_agree :
+    Problems.Hodge.clayHodgeFaithful ↔ Problems.Hodge.clayHodgeFaithful_coniveauForm := 
+  Problems.Hodge.clayHodgeFaithful_forms_agree
+
+/-- Each direction of the agreement, separately, so a regression in one direction is locatable. -/
+theorem faithful_forms_agree_forward :
+    Problems.Hodge.clayHodgeFaithful → Problems.Hodge.clayHodgeFaithful_coniveauForm := 
+  Problems.Hodge.clayHodgeFaithful_forms_agree.1
+
+theorem faithful_forms_agree_backward :
+    Problems.Hodge.clayHodgeFaithful_coniveauForm → Problems.Hodge.clayHodgeFaithful := 
+  Problems.Hodge.clayHodgeFaithful_forms_agree.2
+
 end Tests.Hodge.FaithfulRegistry
