@@ -18,8 +18,8 @@ Contents:
 
 * `holoC_disjoint_holoBarC` -- the conjugate lines meet only in `0`.
 * `k3m_filtration_one` -- `F^1 H^2 = picardC ⊔ holoC`.
-* `k3m_class_eq_filtration_one` -- and its rational part is the Picard lattice, so coherence holds
-  at degree 1.
+* `k3m_filtration_one_rational` -- and its rational part is the Picard lattice, so coherence at
+  degree 1 reduces to `K3Model.comap_picard_sup_holo`.
 -/
 
 
