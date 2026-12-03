@@ -9,6 +9,7 @@ public import Vendored.Hodge.OrdinaryForms
 public import Vendored.Hodge.CycleClassPinned
 public import Vendored.Hodge.CycleClassLinear
 public import Vendored.Hodge.ConiveauVanishingComplexify
+public import Vendored.Hodge.EmptyComplement
 public import Vendored.Hodge.ConiveauLattice
 public import Vendored.Hodge.HodgeComponentBasic
 public import Vendored.Hodge.ConiveauAsymmetry
@@ -323,5 +324,24 @@ theorem clayHodgeFaithful_complexify_ne_bot_of_not {N d : Nat} (X : SmoothProjec
     {k c : Nat} {H : Submodule Rat (BettiQ X.topCat k)}
     (h : ¬ HasHodgeConiveau X k c H) : complexify H ≠ ⊥ := 
   complexify_ne_bot_of_not_hasHodgeConiveau X h
+
+/-! ### The coniveau-zero gap, reduced to canonical form -/
+
+/-- The complement of the whole variety is the empty open. -/
+theorem clayHodgeFaithful_complOpen_carrier {N d : Nat} (X : SmoothProjectiveVariety N d) :
+    X.complOpen X.carrier X.isClosed_zariski = (⊥ : TopologicalSpace.Opens X.topCat) := 
+  complOpen_carrier_eq_bot X
+
+/-- **The remaining gap for coniveau zero**, in canonical form: the restriction out of the empty
+open is zero.  This is not `True`-valued: `bettiQRestrict` is `singleFunctor.map (freeZMap h) ≫ ·`, so
+zero would have to come from `freeZ X ⊥` being a zero object. -/
+def clayHodgeFaithful_emptyRestriction_obligation : Prop := 
+  restriction_from_empty_is_zero_obligation
+
+/-- The original coniveau-zero obligation follows from the canonical one. -/
+theorem clayHodgeFaithful_emptyComplement_of_empty
+    (h : clayHodgeFaithful_emptyRestriction_obligation) :
+    empty_complement_restriction_is_zero := 
+  empty_complement_restriction_of_empty_restriction h
 
 end Problems.Hodge
