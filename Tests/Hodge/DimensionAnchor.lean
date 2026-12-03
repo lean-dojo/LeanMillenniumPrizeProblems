@@ -143,6 +143,66 @@ theorem complex_dimension_does_not_bound_rational_classes :
     intro q _
     exact embQ_mem_diagS q
 
+/-! ### The corrected anchor: compare the rational dimensions
+
+The caveat above says the complex-side bound is not sufficient.  The corrected shape compares
+`hodge_class` against `cohomology_q` -- **both rational** -- so it constrains exactly the space the
+conjecture talks about.
+
+`RatProper d p` : `dim_ℚ (hodge_class p) < dim_ℚ (cohomology_q (2p))`.
+
+Three things now work that did not work for `NumProper`:
+
+* `ratProper_implies_class_ne_top` -- it **implies** the `(p,p)` class space is not everything.  This
+  is the implication `NumProper` could not supply (`complex_dimension_does_not_bound_rational_classes`).
+* `ratAnchor_blocks_inflation` -- inflation makes the Hodge class space `⊤`, so it violates the anchor
+  in every degree.
+* `ratAnchor_admits_ordinary_packages` -- `mixedData` satisfies it in degree 1, so it is satisfiable.
+-/
+
+/-- **The rational-side, per-degree properness anchor.**  The Hodge class space of degree `2p` is a
+strictly smaller rational subspace of the rational cohomology -- the shape a faithful statement needs. -/
+def RatProper {X : SmoothProjectiveVariety ℂ} (d : HodgeData.{u1, u2, u3} X) (p : ℕ) : Prop :=
+  Module.finrank ℚ (d.hodge_class p) < Module.finrank ℚ (d.cohomology_q (2 * p))
+
+/-- **The key implication the complex-side bound lacked.**  A strictly-smaller class space is not the
+whole space, so the Clay containment there is not the trivial `⊤ ≤ ·`. -/
+theorem ratProper_implies_class_ne_top {X : SmoothProjectiveVariety ℂ}
+    (d : HodgeData.{u1, u2, u3} X) (p : ℕ) (h : RatProper d p) : d.hodge_class p ≠ ⊤ := by
+  intro htop
+  unfold RatProper at h
+  rw [htop, show Module.finrank ℚ (⊤ : Submodule ℚ (d.cohomology_q (2 * p)))
+      = Module.finrank ℚ (d.cohomology_q (2 * p)) from by simp] at h
+  exact lt_irrefl _ h
+
+/-- **Inflation violates the rational anchor in every degree.** -/
+theorem ratAnchor_blocks_inflation {X : SmoothProjectiveVariety ℂ}
+    (d : HodgeData.{u1, u2, u3} X) (p : ℕ) :
+    ¬ RatProper (Tests.Hodge.ClayOverstrength.inflateData d) p := by
+  intro h
+  exact ratProper_implies_class_ne_top _ p h (Tests.Hodge.ClayOverstrength.inflateData_hodge_class_eq_top d p)
+
+/-- **And it is satisfiable**: `mixedData` has a bottom class space in degree 1 while its rational
+cohomology is two-dimensional. -/
+theorem ratAnchor_admits_ordinary_packages :
+    RatProper (Tests.Hodge.PropernessNotEnough.mixedData
+      (Tests.Hodge.StatementIsVacuous.specVariety)) 1 := by
+  unfold RatProper
+  have hsub : (Tests.Hodge.PropernessNotEnough.mixedData
+      (Tests.Hodge.StatementIsVacuous.specVariety)).hodge_subspace (2 * 1) 1 1 = ⊥ := by
+    rw [Tests.Hodge.PropernessNotEnough.mixedData_subspace,
+      Tests.Hodge.PropernessNotEnough.mixedSubspace_bot_of_ne]
+    · rfl
+    · rintro ⟨h1, -, -⟩
+      omega
+  have hbot : (Tests.Hodge.PropernessNotEnough.mixedData
+      (Tests.Hodge.StatementIsVacuous.specVariety)).hodge_class 1 = ⊥ :=
+    Tests.Hodge.ProperModel.hodge_class_eq_bot_of_summand_bot _ 1 hsub
+      (Tests.Hodge.PropernessNotEnough.mixedData_extension_injective _ 2)
+  rw [hbot]
+  show Module.finrank ℚ (⊥ : Submodule ℚ (Fin 2 → ℚ)) < Module.finrank ℚ (Fin 2 → ℚ)
+  simp
+
 /-- **Summary.**  The numerical, per-degree, universal anchor: (i) blocks every inflation, and
 (ii) is satisfiable by an ordinary package.  Both halves are needed for it to be a repair rather than
 a contradiction. -/
