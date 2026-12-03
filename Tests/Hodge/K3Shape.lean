@@ -3,11 +3,11 @@ import Tests.Hodge.ProperModel
 open MillenniumHodge VarietyDefinition
 
 /-!
-# A K3-shaped package: b_2 = 22, h^{1,1} = 20, the anchor holds and the conjecture FAILS
+# A K3-shaped package: b_2 = 22, h^{1,1} = 20, and the conjecture HOLDS there
 
 Every earlier model in this PR either spans everything or is proper because its class spaces are
 `⊥`.  Neither resembles a surface with transcendental classes.  This file builds the shape geometry
-actually has, and then checks what the repaired interface does with it:
+actually has:
 
 * complex `H^2 = ℂ^22` and rational `H^2 = ℚ^22`  (`b_2 = 22`),
 * `H^{1,1} = ℚ^20` embedded as the first 20 coordinates  (`h^{1,1} = 20`),
@@ -17,13 +17,20 @@ actually has, and then checks what the repaired interface does with it:
 Results:
 
 * `k3_strict` -- `20 < 22`, so the rational anchor **holds** here.
-* `k3_not_full_span` -- the cycle span is not the whole group, so a full-span demand fails.
-* `k3_hodge_conjecture_fails` -- the Hodge conjecture **fails** at this package, because the two
-  transcendental directions are rational classes with no cycle representation.
+* `k3Data_hodge_class_one` / `k3Data_algebraic_one` -- the class space and the cycle span are the
+  *same* 20-dimensional Picard lattice.
+* `k3Data_conjecture_one` -- the containment is `ℚ^20 ≤ ℚ^20`.
+* `k3Data_has_content` -- the class space is neither `⊥` nor `⊤`.
 
-The last result is the point, not a defect: a faithful theory must admit such packages.  So this is a
-**positive** check on the repaired statement -- the anchor it conjoins is satisfied by a package that
-genuinely fails the conjecture, which is what "a restriction, not a contradiction" means.
+**Correction of an earlier version of this docstring**: it claimed `k3_not_full_span` and
+`k3_hodge_conjecture_fails`, i.e. that this package is a *counterexample*.  Those theorems never
+existed, and the claim was false: with the cycle span equal to the class space the conjecture
+**holds** here.  A K3 surface is the standard *supporting* example for the degree-2 statement, not a
+counterexample for it.  The transcendental directions matter for the *interface* question (a full-span
+demand would be wrong), not for refuting the conjecture at this package.
+
+Note also: this package carries only the `(1,1)` summand, so its Hodge decomposition does not span
+`H^2` -- see `K3Defect.k3Data_decomposition_does_not_span` and the fix in `K3Faithful`.
 -/
 
 namespace Tests.Hodge.K3Shape
