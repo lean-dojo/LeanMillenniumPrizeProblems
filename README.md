@@ -131,8 +131,18 @@ properties.
 
   So the honest summary is: the anchor must be **numerical, per-degree, universal** -- and, in
   addition, **rational-side**. The first three properties rule out the structural and existence-style
-  candidates; the fourth is what the complex-side bound alone cannot supply. Neither of these files
-  performs the repair; they narrow it.
+  candidates; the fourth is what the complex-side bound alone cannot supply.
+
+  The corrected form is stated and checked in the same file:
+
+      RatProper d p  :=  dim_ℚ (hodge_class p) < dim_ℚ (cohomology_q (2p))
+
+  `ratProper_implies_class_ne_top` proves it supplies the implication the complex-side bound cannot --
+  a strictly smaller rational class space is not the whole space, so the Clay containment stops being
+  the trivial `⊤ ≤ ·`. `ratAnchor_blocks_inflation` shows it separates every inflated package,
+  `ratAnchor_admits_ordinary_packages` shows it is satisfiable. It is **one necessary condition,
+  not a completed repair**: the summand can still be a proper subspace of the wrong size, and nothing
+  in these files forces `dim H^{p,p} = h^{p,p}`.
 
   **Open gap (inhabitance).** `ClayHodge` quantifies over `IsCanonical` realizations; an empty class
   would make it vacuously true again. `Tests/Hodge/VacuityAudit.lean` proves the conditional
