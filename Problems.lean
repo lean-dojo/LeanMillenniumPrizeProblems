@@ -3,6 +3,7 @@ import Problems.NavierStokes.Millennium
 import Problems.RiemannHypothesis.Millennium
 import Problems.PVersusNP.Millennium
 import Problems.PVersusNP.PolynomialHierarchy
+import Problems.PVersusNP.Composition
 import Problems.Hodge.Variety
 import Problems.Hodge.Millennium
 import Problems.Poincare.Millennium
